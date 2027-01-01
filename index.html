@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>向量扁平風：撲克肉鴿塔防 V11</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #489e97;
+            color: #f8f5ec;
+            margin: 0;
+            padding: 0;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        .app-shell {
+            height: 100dvh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: #489e97;
+            user-select: none;
+        }
+        /* 純粹向量扁平硬邊陰影元件（零外框線、零柔和漸層） */
+        .flat-panel {
+            background-color: #264653;
+            box-shadow: 0 5px 0 #1a323c;
+        }
+        .flat-btn {
+            background-color: #e76f51;
+            color: #f8f5ec;
+            box-shadow: 0 3px 0 #b84b32;
+            border: none;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+            cursor: pointer;
+        }
+        .flat-btn:hover:not(:disabled) { background-color: #f07d60; }
+        .flat-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #b84b32; }
+        .flat-btn:disabled { background-color: #1f3943; color: #6b919c; box-shadow: 0 3px 0 #162930; cursor: not-allowed; }
+
+        .flat-btn-gold {
+            background-color: #e9c46a;
+            color: #264653;
+            box-shadow: 0 3px 0 #b5923e;
+            border: none;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+            cursor: pointer;
+        }
+        .flat-btn-gold:hover:not(:disabled) { background-color: #f3d27d; }
+        .flat-btn-gold:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #b5923e; }
+        .flat-btn-gold:disabled { background-color: #1f3943; color: #5c7c87; box-shadow: 0 3px 0 #162930; cursor: not-allowed; }
+
+        .flat-btn-amber {
+            background-color: #f4a261;
+            color: #264653;
+            box-shadow: 0 3px 0 #c97d3f;
+            border: none;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+            cursor: pointer;
+        }
+        .flat-btn-amber:hover:not(:disabled) { background-color: #f7b37c; }
+        .flat-btn-amber:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #c97d3f; }
+        .flat-btn-amber:disabled { background-color: #1f3943; color: #5c7c87; box-shadow: 0 3px 0 #162930; cursor: not-allowed; }
+
+        .flat-btn-dark {
+            background-color: #1a323c;
+            color: #f8f5ec;
+            box-shadow: 0 3px 0 #112229;
+            border: none;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+            cursor: pointer;
+        }
+        .flat-btn-dark:hover:not(:disabled) { background-color: #23414e; }
+        .flat-btn-dark:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #112229; }
+        .flat-btn-dark.active-toggle { background-color: #489e97; color: #f8f5ec; box-shadow: 0 3px 0 #2d6f6a; }
+        .flat-btn-dark.speed-3x { background-color: #e76f51; color: #f8f5ec; box-shadow: 0 3px 0 #b84b32; }
+
+        .flat-btn-danger {
+            background-color: #c94c38;
+            color: #f8f5ec;
+            box-shadow: 0 3px 0 #8d3122;
+            border: none;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+            cursor: pointer;
+        }
+        .flat-btn-danger:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #8d3122; }
+
+        /* 撲克牌扁平硬邊質感 */
+        .poker-card {
+            background-color: #f8f5ec;
+            box-shadow: 0 4px 0 #1a323c;
+            border: none;
+            border-radius: 9px;
+            transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease, background-color 0.12s ease, opacity 0.15s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 5px;
+            user-select: none;
+            position: relative;
+        }
+        .poker-card:hover:not(:disabled) { transform: translateY(-4px); box-shadow: 0 7px 0 #1a323c; }
+        .poker-card.selected { background-color: #fff3d6; transform: translateY(-10px); box-shadow: 0 10px 0 #e9c46a; }
+        .poker-card.is-joker { background-color: #264653; color: #e9c46a; box-shadow: 0 4px 0 #13252c; }
+        .poker-card.is-joker.selected { background-color: #315c6d; box-shadow: 0 10px 0 #e9c46a; }
+        .poker-card.is-enhanced { background-color: #fff5d1; box-shadow: 0 4px 0 #d49f2a; }
+        .poker-card.is-enhanced::after {
+            content: '★';
+            position: absolute;
+            top: -5px;
+            right: -4px;
+            width: 16px;
+            height: 16px;
+            background-color: #e9c46a;
+            color: #264653;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 0 #b5923e;
+        }
+        .paused-lock {
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        /* 遺物堆疊徽章 */
+        .relic-chip {
+            border: none;
+            box-shadow: 0 2px 0 #13252c;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            position: relative;
+        }
+        .relic-chip:hover { transform: translateY(-1px); }
+        .relic-stack-badge {
+            position: absolute;
+            bottom: -4px;
+            right: -5px;
+            background-color: #e9c46a;
+            color: #264653;
+            font-size: 9px;
+            font-weight: 900;
+            line-height: 1;
+            padding: 1px 3px;
+            border-radius: 4px;
+            box-shadow: 0 1px 0 #13252c;
+        }
+
+        .perk-card {
+            background-color: #f8f5ec;
+            color: #264653;
+            box-shadow: 0 5px 0 #1a323c;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+        }
+        .perk-card:hover { transform: translateY(-3px); background-color: #fff6e5; box-shadow: 0 8px 0 #e9c46a; }
+
+        @keyframes bossFlash {
+            0%, 100% { box-shadow: inset 0 0 0 0px #e76f51; }
+            50% { box-shadow: inset 0 0 0 12px #e76f51; }
+        }
+        .boss-warning-active {
+            animation: bossFlash 0.45s ease-in-out 4;
+        }
+
+        @keyframes comboPop {
+            0% { transform: scale(1.45); }
+            100% { transform: scale(1); }
+        }
+        .combo-pop {
+            animation: comboPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .top-bar {
+            flex: none;
+            background-color: #264653;
+            z-index: 12;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+        .relic-bar {
+            flex: none;
+            background-color: #1f3a45;
+            box-shadow: 0 3px 0 #162930;
+            z-index: 11;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px 6px 10px;
+            min-height: 34px;
+            overflow-x: auto;
+        }
+        .relic-bar::-webkit-scrollbar,
+        .modal-scroll::-webkit-scrollbar { display: none; }
+        .bottom-bar {
+            flex: none;
+            background-color: #264653;
+            box-shadow: 0 -4px 0 #1a323c;
+            z-index: 10;
+        }
+        .bottom-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+        }
+        .perk-list {
+            display: flex;
+            width: 100%;
+        }
+
+        @media (orientation: portrait) {
+            .top-bar { padding: 5px 8px; }
+            .bottom-bar { padding: 6px 8px 8px 8px; }
+            .bottom-inner { flex-direction: column; gap: 6px; }
+            .hand-info-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; width: 100%; }
+            .hand-preview-block { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+            .hand-actions-block { display: flex; flex-direction: row; align-items: center; gap: 4px; flex: none; }
+            .hand-cards-row { display: flex; flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 5px; width: 100%; padding-top: 6px; padding-bottom: 2px; }
+            .poker-card { flex: 1 1 0; height: 74px; min-width: 0; padding: 4px 3px; }
+            .perk-list { flex-direction: column; gap: 8px; }
+            .perk-card { flex-direction: row; align-items: center; text-align: left; padding: 10px 12px; gap: 10px; }
+            .perk-icon-box { width: 40px; height: 40px; margin-bottom: 0; flex: none; }
+            .landscape-only { display: none !important; }
+        }
+
+        @media (orientation: landscape) {
+            .top-bar { padding: 6px 14px; }
+            .bottom-bar { padding: 7px 14px; }
+            .bottom-inner { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; height: 84px; }
+            .hand-info-row { display: contents; }
+            .hand-preview-block { order: 1; display: flex; flex-direction: column; justify-content: center; gap: 3px; width: 215px; flex: none; }
+            .hand-cards-row { order: 2; flex: 1; display: flex; flex-direction: row; align-items: flex-end; justify-content: center; gap: 10px; height: 100%; padding-bottom: 2px; }
+            .poker-card { width: 58px; height: 76px; flex: none; }
+            .hand-actions-block { order: 3; display: flex; flex-direction: row; align-items: center; justify-content: flex-end; gap: 7px; flex: none; }
+            .perk-list { flex-direction: row; align-items: stretch; justify-content: center; gap: 12px; }
+            .perk-card { flex: 1 1 0; flex-direction: column; align-items: center; text-align: center; padding: 14px 12px; gap: 6px; }
+            .perk-icon-box { width: 46px; height: 46px; margin-bottom: 2px; flex: none; }
+            .portrait-only { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+
+        <!-- 頂部精簡狀態列 -->
+        <header class="top-bar">
+            <div class="flex items-center gap-2 sm:gap-3.5 text-[11px] sm:text-sm font-bold min-w-0 overflow-x-auto">
+                <button id="btn-difficulty" type="button" class="bg-[#e76f51] text-[#f8f5ec] px-2 py-0.5 rounded-md text-[10px] font-black whitespace-nowrap shadow-[0_2px_0_#b84b32]" title="切換難度並重新開局">
+                    標準
+                </button>
+                <div class="flex items-center gap-1 whitespace-nowrap">
+                    <span class="w-2.5 h-2.5 bg-[#489e97] rounded-sm inline-block"></span>
+                    <span class="text-[#9bc9c4]">波</span>
+                    <span id="ui-wave" class="text-[#f8f5ec] text-xs sm:text-base font-black">0</span>
+                </div>
+                <div class="flex items-center gap-1 whitespace-nowrap">
+                    <span class="w-2.5 h-2.5 bg-[#e76f51] rounded-full inline-block"></span>
+                    <span class="text-[#9bc9c4]">命</span>
+                    <span id="ui-lives" class="text-[#e76f51] text-xs sm:text-base font-black">20</span>
+                </div>
+                <div class="flex items-center gap-1 whitespace-nowrap">
+                    <span class="w-2.5 h-2.5 bg-[#e9c46a] rotate-45 inline-block"></span>
+                    <span class="text-[#9bc9c4]">敵</span>
+                    <span id="ui-enemies" class="text-[#e9c46a] text-xs sm:text-base font-black">0</span>
+                </div>
+                <div class="flex items-center gap-1 whitespace-nowrap bg-[#1a323c] px-1.5 py-0.5 rounded-md">
+                    <span class="text-[#e9c46a] text-[10px] font-black">金</span>
+                    <span id="ui-gold" class="text-[#f8f5ec] text-xs font-black">40</span>
+                </div>
+                <div class="flex items-center gap-1 whitespace-nowrap bg-[#1a323c] px-1.5 py-0.5 rounded-md">
+                    <span class="text-[#f4a261] text-[10px] font-black">AP</span>
+                    <span id="ui-ap" class="text-[#f8f5ec] text-xs font-black">3/3</span>
+                </div>
+                <!-- 頂部倒數提示 -->
+                <div id="ui-countdown-pill" class="hidden flex items-center gap-1 whitespace-nowrap bg-[#f4a261] text-[#264653] px-2 py-0.5 rounded-md text-[10px] font-black shadow-[0_2px_0_#c97d3f]">
+                    倒數 <span id="ui-countdown-sec">3.0</span>s
+                </div>
+                <div class="landscape-only flex items-center gap-1 whitespace-nowrap text-[#9bc9c4] text-xs">
+                    <span>最高</span>
+                    <span id="ui-best-wave" class="text-[#e9c46a] font-black">0</span>
+                </div>
+                <div class="landscape-only flex items-center gap-1 whitespace-nowrap text-[#9bc9c4] text-xs">
+                    <span>牌堆</span>
+                    <span id="ui-deck-count" class="text-[#f8f5ec] font-black">48</span>
+                </div>
+            </div>
+
+            <!-- 右側控制按鈕群：暫停、1x/2x/3x 倍速、靜音、圖鑑、立即開戰 -->
+            <div class="flex items-center gap-1.5 flex-none">
+                <button id="btn-pause" type="button" class="flat-btn-dark px-2.5 py-1 rounded-md text-[11px] font-black" title="暫停/繼續">暫停</button>
+                <button id="btn-speed" type="button" class="flat-btn-dark px-2 py-1 rounded-md text-[11px] font-black" title="切換 1x/2x/3x 倍速">1x</button>
+                <button id="btn-mute" type="button" class="flat-btn-dark px-2 py-1 rounded-md text-[11px] font-black" title="音效開關">🔊</button>
+                <button id="btn-codex" type="button" class="flat-btn-dark px-2 py-1 rounded-md text-[11px] font-black" title="圖鑑">圖鑑</button>
+                <button id="btn-wave-top" type="button" class="landscape-only flat-btn font-black px-3.5 py-1.5 rounded-lg text-xs tracking-wide whitespace-nowrap">立即開戰</button>
+            </div>
+        </header>
+
+        <!-- 遺物與共振羈絆列 -->
+        <div class="relic-bar">
+            <span class="text-[10px] font-black text-[#e9c46a] whitespace-nowrap flex-none">遺物</span>
+            <div id="relic-list" class="flex items-center gap-2 flex-nowrap">
+                <span class="text-[10px] font-bold text-[#6e949f] whitespace-nowrap">尚未獲得遺物</span>
+            </div>
+            <span class="text-[#385e6c] mx-1">|</span>
+            <span class="text-[10px] font-black text-[#489e97] whitespace-nowrap flex-none">羈絆</span>
+            <div id="synergy-list" class="flex items-center gap-1.5 flex-nowrap">
+                <span class="text-[10px] font-bold text-[#6e949f] whitespace-nowrap">無啟動</span>
+            </div>
+            <div class="portrait-only ml-auto text-[10px] font-bold text-[#9bc9c4] whitespace-nowrap pl-2">
+                最高<span id="ui-best-wave-p" class="text-[#e9c46a] font-black mx-0.5">0</span>・牌<span id="ui-deck-count-p" class="text-[#f8f5ec] font-black ml-0.5">48</span>
+            </div>
+        </div>
+
+        <!-- 中央 Canvas 區域 -->
+        <main class="flex-1 relative w-full min-h-0 overflow-hidden" id="canvas-container">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- 暫停遮罩提示（嚴格禁止合成與建塔） -->
+            <div id="pause-overlay" class="hidden absolute inset-0 bg-[#1a323c]/50 z-20 flex flex-col items-center justify-center pointer-events-none">
+                <div class="flat-panel rounded-2xl px-6 py-4 text-center max-w-xs">
+                    <div class="text-xl sm:text-2xl font-black text-[#e9c46a] mb-1">已暫停</div>
+                    <div class="text-xs sm:text-sm font-bold text-[#f8f5ec]">暫停期間無法合成與建塔</div>
+                </div>
+            </div>
+
+            <!-- Boss 警報邊框層 -->
+            <div id="boss-warning-overlay" class="hidden absolute inset-0 pointer-events-none z-20 flex items-center justify-center">
+                <div class="bg-[#e76f51] text-[#f8f5ec] font-black text-2xl sm:text-4xl px-8 py-3 rounded-2xl shadow-[0_6px_0_#9b3822] tracking-widest">
+                    ⚠ BOSS 接近！
+                </div>
+            </div>
+
+            <!-- 連擊計數器 (Combo) -->
+            <div id="combo-badge" class="hidden absolute top-3 right-3 z-20 pointer-events-none text-right">
+                <div id="combo-num" class="text-2xl sm:text-3xl font-black text-[#e9c46a] leading-none" style="text-shadow: 0 3px 0 #1a323c;">2</div>
+                <div class="text-[10px] font-black text-[#f8f5ec] tracking-widest" style="text-shadow: 0 2px 0 #1a323c;">COMBO!</div>
+            </div>
+
+            <!-- 遺物 / 羈絆 說明氣泡 -->
+            <div id="relic-tooltip" class="hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 flat-panel rounded-xl px-4 py-2 text-center max-w-xs w-[92%] pointer-events-none">
+                <div id="rt-title" class="text-xs sm:text-sm font-black text-[#e9c46a]">名稱</div>
+                <div id="rt-desc" class="text-[11px] font-bold text-[#f8f5ec] mt-0.5">效果說明</div>
+            </div>
+
+            <!-- 防禦塔詳細資訊浮動小卡 -->
+            <div id="tower-info-card" class="hidden absolute top-3 left-3 z-20 flat-panel rounded-2xl p-3 w-56 sm:w-64">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="ti-color-badge" class="w-4 h-4 rounded-md flex-none"></span>
+                        <div class="leading-tight truncate">
+                            <div id="ti-name" class="text-sm sm:text-base font-black text-[#f8f5ec] truncate">高牌</div>
+                            <div class="flex items-center flex-wrap gap-1 mt-0.5">
+                                <span id="ti-level" class="text-[11px] font-black text-[#e9c46a]">Lv.1</span>
+                                <span id="ti-awaken-badge" class="hidden text-[9px] font-black bg-[#e9c46a] text-[#264653] px-1.5 rounded">★覺醒</span>
+                                <span id="ti-legend-badge" class="hidden text-[9px] font-black bg-[#9d4edd] text-[#f8f5ec] px-1.5 rounded">♛傳說</span>
+                                <span id="ti-gold-badge" class="hidden text-[9px] font-black bg-[#f4a261] text-[#264653] px-1.5 rounded">金卡</span>
+                                <span id="ti-joker-badge" class="hidden text-[9px] font-black bg-[#489e97] text-[#f8f5ec] px-1.5 rounded">鬼牌</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="ti-close" type="button" class="w-6 h-6 rounded-md bg-[#1a323c] text-[#9bc9c4] hover:text-[#f8f5ec] font-black text-xs flex items-center justify-center flex-none">✕</button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-[11px] font-bold mb-2 bg-[#1a323c] rounded-xl p-2">
+                    <div class="text-[#9bc9c4]">傷害 <span id="ti-dmg" class="text-[#f4a261] font-black">0</span></div>
+                    <div class="text-[#9bc9c4]">射速 <span id="ti-rate" class="text-[#489e97] font-black">0/s</span></div>
+                    <div class="text-[#9bc9c4]">射程 <span id="ti-range" class="text-[#f8f5ec] font-black">0</span></div>
+                    <div class="text-[#9bc9c4]">擊殺 <span id="ti-kills" class="text-[#e9c46a] font-black">0</span></div>
+                </div>
+                <div id="ti-synergy-desc" class="hidden text-[10px] font-bold bg-[#2b5861] text-[#e9c46a] rounded-lg px-2 py-1 mb-1.5 leading-snug"></div>
+                <div id="ti-awaken-desc" class="text-[10px] font-bold bg-[#1f3a45] text-[#9bc9c4] rounded-lg px-2 py-1.5 mb-2 leading-snug">
+                    Lv.5 覺醒：穿甲彈
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="ti-upgrade-btn" type="button" class="flat-btn-gold flex-1 font-black text-xs py-1.5 rounded-lg tracking-wide" disabled>升級此塔</button>
+                    <button id="ti-sell-btn" type="button" class="flat-btn-danger font-black text-[11px] px-2.5 py-1.5 rounded-lg whitespace-nowrap">拆塔</button>
+                </div>
+            </div>
+
+            <!-- 開局難度選擇彈窗 -->
+            <div id="difficulty-modal" class="absolute inset-0 bg-[#1a323c]/94 flex flex-col items-center justify-center z-50 p-4">
+                <div class="text-center mb-5">
+                    <div class="inline-block bg-[#e9c46a] text-[#264653] font-black text-xs px-3 py-0.5 rounded-full mb-2 tracking-widest">V11 倒數・三倍速・打擊震動</div>
+                    <h1 class="text-2xl sm:text-4xl font-black text-[#f8f5ec] tracking-wide">撲克肉鴿塔防</h1>
+                    <p class="text-xs sm:text-sm font-bold text-[#9bc9c4] mt-1">請選擇挑戰難度（開局自動進入 3 秒倒數）</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl w-full">
+                    <button type="button" data-diff="normal" class="diff-pick-btn perk-card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center">
+                        <div class="w-11 h-11 rounded-xl bg-[#489e97] text-[#f8f5ec] font-black text-lg flex items-center justify-center mb-2">I</div>
+                        <div class="text-lg font-black text-[#264653] mb-1">標準</div>
+                        <div class="text-[11px] font-bold text-[#4b6a75] leading-relaxed">
+                            敵人血量 ×1.35<br>移動速度 ×1.00<br>每 5 波出現 Boss
+                        </div>
+                    </button>
+                    <button type="button" data-diff="hard" class="diff-pick-btn perk-card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center">
+                        <div class="w-11 h-11 rounded-xl bg-[#f4a261] text-[#264653] font-black text-lg flex items-center justify-center mb-2">II</div>
+                        <div class="text-lg font-black text-[#264653] mb-1">進階</div>
+                        <div class="text-[11px] font-bold text-[#4b6a75] leading-relaxed">
+                            敵人血量 ×1.70｜速 ×1.15<br>第 3 波起出重甲與分裂<br>金幣 +25%｜每 5 波 Boss
+                        </div>
+                    </button>
+                    <button type="button" data-diff="nightmare" class="diff-pick-btn perk-card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center">
+                        <div class="w-11 h-11 rounded-xl bg-[#e76f51] text-[#f8f5ec] font-black text-lg flex items-center justify-center mb-2">III</div>
+                        <div class="text-lg font-black text-[#264653] mb-1">煉獄</div>
+                        <div class="text-[11px] font-bold text-[#4b6a75] leading-relaxed">
+                            敵人血量 ×2.20｜速 ×1.25<br>金幣 +40%<br>每 3 波出現大型 Boss！
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 波次過關：肉鴿三選一強化 & 商店/牌組工坊 -->
+            <div id="reward-modal" class="hidden absolute inset-0 bg-[#1a323c]/92 flex flex-col items-center justify-center z-30 p-3">
+                <div class="flat-panel rounded-2xl w-full max-w-3xl max-h-full flex flex-col overflow-hidden p-3 sm:p-4">
+                    <div class="flex items-center justify-between gap-2 mb-3 flex-none">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="bg-[#e9c46a] text-[#264653] font-black text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap">波次清除</span>
+                            <div class="flex items-center gap-1.5">
+                                <button id="tab-perk" type="button" class="flat-btn-dark active-toggle px-3 py-1 rounded-lg text-xs font-black">強化三選一</button>
+                                <button id="tab-shop" type="button" class="flat-btn-dark px-3 py-1 rounded-lg text-xs font-black">商店與工坊 (<span id="shop-gold">0</span>金)</button>
+                            </div>
+                        </div>
+                        <button id="btn-skip-reward" type="button" class="flat-btn font-black text-xs px-3 py-1.5 rounded-lg whitespace-nowrap">結束整頓 ▸</button>
+                    </div>
+                    <div id="panel-perk" class="modal-scroll overflow-y-auto flex-1 flex flex-col justify-center">
+                        <div id="perk-picked-notice" class="hidden text-center text-sm font-black text-[#e9c46a] py-6">
+                            已領取本波遺物！可切換到「商店與工坊」或點擊「結束整頓 ▸」進入 3 秒倒數。
+                        </div>
+                        <div id="perk-choices" class="perk-list"></div>
+                    </div>
+                    <div id="panel-shop" class="hidden modal-scroll overflow-y-auto flex-1 flex flex-col gap-3">
+                        <div class="flex items-center justify-between bg-[#1a323c] rounded-xl px-3 py-2 flex-none">
+                            <span class="text-xs font-bold text-[#9bc9c4]">商店商品（遺物可重複購買堆疊）</span>
+                            <button id="btn-shop-reroll" type="button" class="flat-btn-amber font-black text-[11px] px-2.5 py-1 rounded-md">刷新 (15金)</button>
+                        </div>
+                        <div id="shop-items" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                        <div class="bg-[#1a323c] rounded-xl p-2.5 flex-none">
+                            <div class="text-xs font-black text-[#e9c46a] mb-2">牌組工坊</div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button id="btn-deck-remove" type="button" class="flat-btn-danger rounded-lg py-2 px-1 text-[11px] font-black leading-tight">刪牌<br><span class="text-[10px] opacity-90">25 金</span></button>
+                                <button id="btn-deck-copy" type="button" class="flat-btn-amber rounded-lg py-2 px-1 text-[11px] font-black leading-tight">複製牌<br><span class="text-[10px] opacity-90">30 金</span></button>
+                                <button id="btn-deck-enhance" type="button" class="flat-btn-gold rounded-lg py-2 px-1 text-[11px] font-black leading-tight">金色強化<br><span class="text-[10px] opacity-90">35 金</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 牌組構築選牌子彈窗 -->
+            <div id="deck-picker-modal" class="hidden absolute inset-0 bg-[#1a323c]/95 flex flex-col items-center justify-center z-40 p-3">
+                <div class="flat-panel rounded-2xl w-full max-w-2xl max-h-full flex flex-col overflow-hidden p-3 sm:p-4">
+                    <div class="flex items-center justify-between gap-2 mb-2 flex-none">
+                        <h3 id="dp-title" class="text-base font-black text-[#e9c46a]">選擇一張卡牌</h3>
+                        <button id="dp-close" type="button" class="flat-btn-dark px-2.5 py-1 rounded-md text-xs font-black">取消</button>
+                    </div>
+                    <div id="dp-grid" class="modal-scroll overflow-y-auto grid grid-cols-4 sm:grid-cols-6 gap-2 p-1 flex-1"></div>
+                </div>
+            </div>
+
+            <!-- 雙分頁圖鑑彈窗 -->
+            <div id="codex-modal" class="hidden absolute inset-0 bg-[#1a323c]/92 flex flex-col items-center justify-center z-40 p-3">
+                <div class="flat-panel rounded-2xl w-full max-w-2xl max-h-full flex flex-col overflow-hidden p-3 sm:p-4">
+                    <div class="flex items-center justify-between gap-2 mb-3 flex-none">
+                        <div class="flex items-center gap-1.5">
+                            <button id="codex-tab-hands" type="button" class="flat-btn-dark active-toggle px-3 py-1 rounded-lg text-xs font-black">牌型圖鑑</button>
+                            <button id="codex-tab-relics" type="button" class="flat-btn-dark px-3 py-1 rounded-lg text-xs font-black">遺物圖鑑 (14)</button>
+                        </div>
+                        <button id="codex-close" type="button" class="flat-btn px-2.5 py-1 rounded-lg text-xs font-black">關閉</button>
+                    </div>
+                    <div id="codex-content" class="modal-scroll overflow-y-auto flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1"></div>
+                </div>
+            </div>
+
+            <!-- 遊戲結束覆蓋層 -->
+            <div id="gameover-overlay" class="hidden absolute inset-0 bg-[#1a323c]/92 flex flex-col items-center justify-center z-50 p-4">
+                <div class="flat-panel px-7 py-6 rounded-2xl flex flex-col items-center text-center max-w-xs sm:max-w-sm w-full">
+                    <div class="w-11 h-11 bg-[#e76f51] rotate-45 mb-3"></div>
+                    <h2 class="text-3xl font-black text-[#f8f5ec] mb-1">防線失守</h2>
+                    <p id="gameover-new-record" class="hidden text-xs font-black text-[#e9c46a] mb-2">★ 刷新最高波次紀錄！</p>
+                    <div class="w-full bg-[#1a323c] rounded-xl p-3 mb-5 grid grid-cols-3 gap-2 text-[11px] font-bold">
+                        <div class="text-[#9bc9c4]">波次<div id="final-wave" class="text-[#e9c46a] font-black text-lg mt-0.5">0</div></div>
+                        <div class="text-[#9bc9c4]">最高<div id="final-best" class="text-[#f8f5ec] font-black text-lg mt-0.5">0</div></div>
+                        <div class="text-[#9bc9c4]">擊殺<div id="final-kills" class="text-[#f4a261] font-black text-lg mt-0.5">0</div></div>
+                    </div>
+                    <button id="btn-restart" type="button" class="flat-btn font-black px-8 py-3 rounded-xl text-base tracking-wide w-full">重新選擇難度</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部操作區 -->
+        <footer class="bottom-bar">
+            <div class="bottom-inner">
+                <div class="hand-info-row">
+                    <div class="hand-preview-block">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span id="hand-badge" class="bg-[#1a323c] text-[#e9c46a] font-black text-[11px] sm:text-sm px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md truncate">請先選牌</span>
+                        </div>
+                        <div id="hand-stats" class="text-[10px] sm:text-[11px] font-bold text-[#9bc9c4] flex flex-wrap gap-x-2 leading-tight truncate">
+                            <span>3張順子・Lv.5覺醒・Lv.10傳說</span>
+                        </div>
+                    </div>
+
+                    <div class="hand-actions-block">
+                        <button id="btn-auto-upgrade" type="button" class="flat-btn-gold font-black px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-xs whitespace-nowrap" disabled>請先選牌</button>
+                        <button id="btn-discard" type="button" class="flat-btn-amber font-black px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-xs whitespace-nowrap" disabled>棄牌(<span id="ui-discards">2</span>)</button>
+                        <button id="btn-wave-bottom" type="button" class="portrait-only flat-btn font-black px-2.5 py-1.5 rounded-lg text-[11px] whitespace-nowrap">立即開戰</button>
+                    </div>
+                </div>
+
+                <div id="hand-container" class="hand-cards-row"></div>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        /**
+         * 向量扁平風：撲克肉鴿塔防 V11
+         * 新增重點：
+         * 1. 自動 3 秒波次倒數（開局選難度後與整頓結束後自動啟動，可點「立即開戰」跳過）
+         * 2. 嚴格暫停系統（暫停時凍結所有遊戲邏輯與倒數，且禁止建塔、手動升級、一鍵升級與棄牌）
+         * 3. 1x / 2x / 3x 三倍速循環切換
+         * 4. 子彈打擊微震動（Bullet Impact Micro-Shake）
+         */
+        const STORAGE_KEY_BEST_WAVE = 'poker_roguelike_td_v11_best_wave';
+
+        const DIFFICULTIES = {
+            normal:    { id: 'normal',    name: '標準', hpMult: 1.35, speedMult: 1.00, goldMult: 1.00, bossEvery: 5, earlySpecial: 4, color: '#489e97' },
+            hard:      { id: 'hard',      name: '進階', hpMult: 1.70, speedMult: 1.15, goldMult: 1.25, bossEvery: 5, earlySpecial: 3, color: '#f4a261' },
+            nightmare: { id: 'nightmare', name: '煉獄', hpMult: 2.20, speedMult: 1.25, goldMult: 1.40, bossEvery: 3, earlySpecial: 2, color: '#e76f51' }
+        };
+        let currentDiff = DIFFICULTIES.normal;
+
+        const canvasContainer = document.getElementById('canvas-container');
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // UI DOM
+        const btnDifficulty = document.getElementById('btn-difficulty');
+        const difficultyModal = document.getElementById('difficulty-modal');
+        const pauseOverlay = document.getElementById('pause-overlay');
+        const bossWarningOverlay = document.getElementById('boss-warning-overlay');
+        const comboBadge = document.getElementById('combo-badge');
+        const comboNumEl = document.getElementById('combo-num');
+        const uiWave = document.getElementById('ui-wave');
+        const uiLives = document.getElementById('ui-lives');
+        const uiEnemies = document.getElementById('ui-enemies');
+        const uiGold = document.getElementById('ui-gold');
+        const uiAp = document.getElementById('ui-ap');
+        const uiCountdownPill = document.getElementById('ui-countdown-pill');
+        const uiCountdownSec = document.getElementById('ui-countdown-sec');
+        const uiBestWave = document.getElementById('ui-best-wave');
+        const uiBestWaveP = document.getElementById('ui-best-wave-p');
+        const uiDeckCount = document.getElementById('ui-deck-count');
+        const uiDeckCountP = document.getElementById('ui-deck-count-p');
+        const uiDiscards = document.getElementById('ui-discards');
+        const relicListEl = document.getElementById('relic-list');
+        const synergyListEl = document.getElementById('synergy-list');
+        const relicTooltip = document.getElementById('relic-tooltip');
+        const rtTitle = document.getElementById('rt-title');
+        const rtDesc = document.getElementById('rt-desc');
+
+        const btnPause = document.getElementById('btn-pause');
+        const btnSpeed = document.getElementById('btn-speed');
+        const btnMute = document.getElementById('btn-mute');
+        const btnCodex = document.getElementById('btn-codex');
+        const btnWaveTop = document.getElementById('btn-wave-top');
+        const btnWaveBottom = document.getElementById('btn-wave-bottom');
+        const btnDiscard = document.getElementById('btn-discard');
+        const btnAutoUpgrade = document.getElementById('btn-auto-upgrade');
+        const btnRestart = document.getElementById('btn-restart');
+
+        const handContainer = document.getElementById('hand-container');
+        const handBadge = document.getElementById('hand-badge');
+        const handStats = document.getElementById('hand-stats');
+
+        // Tower Info Card
+        const towerInfoCard = document.getElementById('tower-info-card');
+        const tiColorBadge = document.getElementById('ti-color-badge');
+        const tiName = document.getElementById('ti-name');
+        const tiLevel = document.getElementById('ti-level');
+        const tiAwakenBadge = document.getElementById('ti-awaken-badge');
+        const tiLegendBadge = document.getElementById('ti-legend-badge');
+        const tiGoldBadge = document.getElementById('ti-gold-badge');
+        const tiJokerBadge = document.getElementById('ti-joker-badge');
+        const tiSynergyDesc = document.getElementById('ti-synergy-desc');
+        const tiAwakenDesc = document.getElementById('ti-awaken-desc');
+        const tiDmg = document.getElementById('ti-dmg');
+        const tiRate = document.getElementById('ti-rate');
+        const tiRange = document.getElementById('ti-range');
+        const tiKills = document.getElementById('ti-kills');
+        const tiClose = document.getElementById('ti-close');
+        const tiUpgradeBtn = document.getElementById('ti-upgrade-btn');
+        const tiSellBtn = document.getElementById('ti-sell-btn');
+
+        // Reward & Shop
+        const rewardModal = document.getElementById('reward-modal');
+        const tabPerk = document.getElementById('tab-perk');
+        const tabShop = document.getElementById('tab-shop');
+        const panelPerk = document.getElementById('panel-perk');
+        const panelShop = document.getElementById('panel-shop');
+        const perkChoicesEl = document.getElementById('perk-choices');
+        const perkPickedNotice = document.getElementById('perk-picked-notice');
+        const shopGoldEl = document.getElementById('shop-gold');
+        const shopItemsEl = document.getElementById('shop-items');
+        const btnShopReroll = document.getElementById('btn-shop-reroll');
+        const btnDeckRemove = document.getElementById('btn-deck-remove');
+        const btnDeckCopy = document.getElementById('btn-deck-copy');
+        const btnDeckEnhance = document.getElementById('btn-deck-enhance');
+        const btnSkipReward = document.getElementById('btn-skip-reward');
+
+        // Deck Picker
+        const deckPickerModal = document.getElementById('deck-picker-modal');
+        const dpTitle = document.getElementById('dp-title');
+        const dpGrid = document.getElementById('dp-grid');
+        const dpClose = document.getElementById('dp-close');
+
+        // Codex
+        const codexModal = document.getElementById('codex-modal');
+        const codexTabHands = document.getElementById('codex-tab-hands');
+        const codexTabRelics = document.getElementById('codex-tab-relics');
+        const codexContent = document.getElementById('codex-content');
+        const codexClose = document.getElementById('codex-close');
+
+        // Game Over
+        const gameOverOverlay = document.getElementById('gameover-overlay');
+        const finalWaveEl = document.getElementById('final-wave');
+        const finalBestEl = document.getElementById('final-best');
+        const finalKillsEl = document.getElementById('final-kills');
+        const gameOverNewRecord = document.getElementById('gameover-new-record');
+
+        // Web Audio API 即時合成音效
+        let audioCtx = null;
+        let isMuted = false;
+
+        function ensureAudio() {
+            if (isMuted) return null;
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            return audioCtx;
+        }
+
+        function playSfx(type) {
+            const ac = ensureAudio();
+            if (!ac) return;
+            const now = ac.currentTime;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.connect(gain); gain.connect(ac.destination);
+
+            if (type === 'click') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(340, now + 0.05);
+                gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                osc.start(now); osc.stop(now + 0.06);
+            } else if (type === 'tick') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(740, now);
+                gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                osc.start(now); osc.stop(now + 0.07);
+            } else if (type === 'card') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(660, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.05);
+                gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                osc.start(now); osc.stop(now + 0.06);
+            } else if (type === 'build') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(280, now); osc.frequency.exponentialRampToValueAtTime(560, now + 0.11);
+                gain.gain.setValueAtTime(0.13, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                osc.start(now); osc.stop(now + 0.13);
+            } else if (type === 'awaken') {
+                osc.type = 'square'; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(660, now + 0.07); osc.frequency.setValueAtTime(880, now + 0.14);
+                gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                osc.start(now); osc.stop(now + 0.29);
+            } else if (type === 'legend') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(392, now); osc.frequency.setValueAtTime(523, now + 0.07);
+                osc.frequency.setValueAtTime(659, now + 0.14); osc.frequency.setValueAtTime(1046, now + 0.22);
+                gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+                osc.start(now); osc.stop(now + 0.39);
+            } else if (type === 'boss') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(140, now); osc.frequency.linearRampToValueAtTime(95, now + 0.35);
+                gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                osc.start(now); osc.stop(now + 0.41);
+            } else if (type === 'shoot') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(420, now); osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+                gain.gain.setValueAtTime(0.022, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                osc.start(now); osc.stop(now + 0.05);
+            } else if (type === 'crit') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(680, now); osc.frequency.exponentialRampToValueAtTime(240, now + 0.08);
+                gain.gain.setValueAtTime(0.045, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                osc.start(now); osc.stop(now + 0.09);
+            } else if (type === 'pop') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(85, now + 0.07);
+                gain.gain.setValueAtTime(0.055, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                osc.start(now); osc.stop(now + 0.08);
+            } else if (type === 'coin') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(988, now); osc.frequency.setValueAtTime(1319, now + 0.06);
+                gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                osc.start(now); osc.stop(now + 0.17);
+            }
+        }
+
+        const PALETTE = {
+            bg: '#489e97', deco: '#409089', tileTop: '#264653', tileHover: '#315c6d', tileSide: '#1a323c',
+            pathTop: '#f4a261', pathSide: '#d88847', pathDot: '#fad0a7',
+            enemyRed: '#e76f51', enemyFast: '#f4a261', enemyTank: '#3d5a80', enemySplit: '#2a9d8f',
+            enemySlow: '#7ec8e3', enemyShadow: '#1a323c',
+            cream: '#f8f5ec', darkBlue: '#264653', coral: '#e76f51', amber: '#f4a261',
+            upgradeGold: '#e9c46a', awakenGold: '#ffd166', legendPurple: '#9d4edd'
+        };
+
+        const LAYOUTS = {
+            portrait: {
+                w: 560, h: 720, pathHalfW: 32, platformSize: 78,
+                path: [
+                    { x: 140, y: -20 }, { x: 140, y: 150 }, { x: 420, y: 150 },
+                    { x: 420, y: 360 }, { x: 140, y: 360 }, { x: 140, y: 570 },
+                    { x: 420, y: 570 }, { x: 420, y: 740 }
+                ],
+                platforms: [
+                    { x: 280, y: 65 },  { x: 280, y: 255 }, { x: 110, y: 255 }, { x: 455, y: 255 },
+                    { x: 280, y: 465 }, { x: 110, y: 465 }, { x: 455, y: 465 }, { x: 280, y: 650 }
+                ],
+                decos: [[34, 40, 44], [482, 46, 46], [34, 620, 48], [480, 620, 44]]
+            },
+            landscape: {
+                w: 880, h: 440, pathHalfW: 28, platformSize: 66,
+                path: [
+                    { x: -20, y: 110 }, { x: 195, y: 110 }, { x: 195, y: 330 },
+                    { x: 440, y: 330 }, { x: 440, y: 110 }, { x: 685, y: 110 },
+                    { x: 685, y: 330 }, { x: 900, y: 330 }
+                ],
+                platforms: [
+                    { x: 95, y: 205 },  { x: 95, y: 310 },  { x: 285, y: 195 }, { x: 360, y: 255 },
+                    { x: 520, y: 255 }, { x: 595, y: 195 }, { x: 785, y: 195 }, { x: 785, y: 285 }
+                ],
+                decos: [
+                    [34, 30, 42], [290, 28, 34], [560, 30, 38], [800, 34, 42],
+                    [36, 376, 40], [300, 386, 34], [550, 382, 38], [800, 376, 42]
+                ]
+            }
+        };
+
+        let currentMode = 'landscape';
+        let activeLayout = LAYOUTS.landscape;
+        let pathCumulativeLen = [];
+        let totalPathLen = 1;
+        let dpr = 2, cssWidth = 880, cssHeight = 440, scale = 1, offsetX = 0, offsetY = 0;
+
+        const SUITS = [
+            { id: 'S', symbol: '♠', color: '#264653', isRed: false },
+            { id: 'H', symbol: '♥', color: '#e76f51', isRed: true },
+            { id: 'C', symbol: '♣', color: '#264653', isRed: false },
+            { id: 'D', symbol: '♦', color: '#e76f51', isRed: true }
+        ];
+        const RANKS = [
+            { val: 2, label: '2' }, { val: 3, label: '3' }, { val: 4, label: '4' },
+            { val: 5, label: '5' }, { val: 6, label: '6' }, { val: 7, label: '7' },
+            { val: 8, label: '8' }, { val: 9, label: '9' }, { val: 10, label: '10' },
+            { val: 11, label: 'J' }, { val: 12, label: 'Q' }, { val: 13, label: 'K' }, { val: 14, label: 'A' }
+        ];
+
+        const HAND_TIERS = {
+            HIGH_CARD:       { tier: 1, name: '高牌', dmg: 16,  rate: 0.92, range: 170, splash: 0,  shots: 1, awakenDesc: 'Lv.5 穿甲彈(2人)｜Lv.10 雙層紫金傳說光環' },
+            PAIR:            { tier: 2, name: '一對', dmg: 32,  rate: 0.74, range: 190, splash: 0,  shots: 1, awakenDesc: 'Lv.5 雙連發追蹤彈｜Lv.10 雙層紫金傳說光環' },
+            TWO_PAIR:        { tier: 3, name: '兩對', dmg: 46,  rate: 0.65, range: 205, splash: 0,  shots: 1, awakenDesc: 'Lv.5 三發扇形齊射｜Lv.10 雙層紫金傳說光環' },
+            THREE_OF_A_KIND: { tier: 4, name: '三條', dmg: 70,  rate: 0.56, range: 220, splash: 45, shots: 1, awakenDesc: 'Lv.5 範圍爆破＋減速｜Lv.10 雙層紫金傳說光環' },
+            STRAIGHT:        { tier: 5, name: '順子', dmg: 90,  rate: 0.44, range: 255, splash: 0,  shots: 1, awakenDesc: 'Lv.5 極速連鎖雷射｜Lv.10 雙層紫金傳說光環' },
+            FLUSH:           { tier: 6, name: '同花', dmg: 115, rate: 0.42, range: 270, splash: 62, shots: 1, awakenDesc: 'Lv.5 元素暴風＋強力緩速｜Lv.10 雙層紫金傳說光環' },
+            FULL_HOUSE:      { tier: 7, name: '葫蘆', dmg: 155, rate: 0.37, range: 290, splash: 80, shots: 2, awakenDesc: 'Lv.5 毀滅爆破＋範圍傷害｜Lv.10 雙層紫金傳說光環' },
+            FOUR_OF_A_KIND:  { tier: 8, name: '鐵支', dmg: 230, rate: 0.32, range: 320, splash: 95, shots: 2, awakenDesc: 'Lv.5 毀滅爆破＋範圍傷害｜Lv.10 雙層紫金傳說光環' }
+        };
+
+        const RELIC_POOL = [
+            { id: 'watch',        title: '機械懷錶',   icon: '◷', accent: '#f4a261', desc: '每波行動次數（AP）+1。',                     stackText: n => `每波 AP +${n}` },
+            { id: 'magic_hand',   title: '幸運魔術手', icon: '↻', accent: '#489e97', desc: '每波棄牌次數 +1。',                           stackText: n => `每波棄牌 +${n}` },
+            { id: 'wind_gears',   title: '疾風齒輪',   icon: '⚙', accent: '#264653', desc: '全塔射速 +15% / 層。',                        stackText: n => `全塔射速 +${n * 15}%` },
+            { id: 'heart_cup',    title: '紅心聖杯',   icon: '♥', accent: '#e76f51', desc: '含紅心塔傷害 +25% / 層。',                    stackText: n => `紅心塔傷害 +${n * 25}%` },
+            { id: 'anvil',        title: '鍛造鐵砧',   icon: '▲', accent: '#e9c46a', desc: '升級額外 +20% 傷害成長 / 層。',               stackText: n => `升級傷害成長 +${n * 20}%` },
+            { id: 'prism',        title: '幾何稜鏡',   icon: '◇', accent: '#489e97', desc: '全塔射程 +12% / 層。',                        stackText: n => `全塔射程 +${n * 12}%` },
+            { id: 'gemini',       title: '雙子星徽章', icon: 'II', accent: '#e76f51', desc: 'Lv.5+ 塔傷害 +15% / 層。',                   stackText: n => `Lv.5+ 傷害 +${n * 15}%` },
+            { id: 'gold_dice',    title: '黃金骰子',   icon: '⚄', accent: '#e9c46a', desc: '升級回 1 命並獲 +8 金 / 層。',                stackText: n => `升級 +${n}命 / +${n * 8}金` },
+            { id: 'joker_crown',  title: '鬼牌王冠',   icon: '♛', accent: '#9d4edd', desc: '含鬼牌塔傷害 +35% / 層。',                    stackText: n => `鬼牌塔傷害 +${n * 35}%` },
+            { id: 'crit_lens',    title: '暴擊透鏡',   icon: '◎', accent: '#f4a261', desc: '暴擊率 +12% / 層（2 倍傷害）。',               stackText: n => `暴擊率 +${n * 12}%` },
+            { id: 'gold_magnet',  title: '金幣磁鐵',   icon: '¤', accent: '#e9c46a', desc: '擊殺金幣 +25% / 層。',                        stackText: n => `擊殺金幣 +${n * 25}%` },
+            { id: 'legend_badge', title: '傳說徽章',   icon: '✦', accent: '#9d4edd', desc: 'Lv.10+ 塔額外 +40% 傷與 +20% 射速 / 層。',    stackText: n => `Lv.10+ 傷+${n * 40}% / 速+${n * 20}%` },
+            { id: 'combo_spring', title: '連擊發條',   icon: '»', accent: '#489e97', desc: '15% / 層機率額外多射 1 發。',                 stackText: n => `額外連擊機率 ${Math.min(100, n * 15)}%` },
+            { id: 'life_spring',  title: '生命之泉',   icon: '+', accent: '#2a9d8f', desc: '每波結束回復 2 生命 / 層。',                   stackText: n => `每波結束 +${n * 2} 生命` }
+        ];
+
+        let relicStacks = {};
+        function getRelicCount(id) { return relicStacks[id] || 0; }
+        function addRelic(id) {
+            relicStacks[id] = (relicStacks[id] || 0) + 1;
+            if (id === 'watch') actionsLeft += 1;
+            if (id === 'magic_hand') discardsLeft += 1;
+            renderRelicBar();
+        }
+        function getMaxAp() { return 3 + getRelicCount('watch'); }
+        function getMaxDiscards() { return 2 + getRelicCount('magic_hand'); }
+
+        // 遊戲狀態
+        let wave = 0;
+        let bestWave = parseInt(localStorage.getItem(STORAGE_KEY_BEST_WAVE) || '0', 10);
+        let lives = 20;
+        let gold = 40;
+        let totalKills = 0;
+        let actionsLeft = 3;
+        let discardsLeft = 2;
+        let isGameOver = false;
+        let waveActive = false;
+        let awaitingReward = false;
+        let perkPickedThisWave = false;
+        let isPaused = false;
+        let gameSpeed = 1; // 1 | 2 | 3
+
+        // V11：自動 3 秒倒數狀態
+        let countdownTimer = 0;
+        let isCountingDown = false;
+        let lastCountdownInt = 0;
+
+        let cardIdSeq = 1;
+        let masterDeck = [];
+        let drawPile = [];
+        let hand = [];
+        let selectedIds = new Set();
+        let shopStock = [];
+        let tooltipTimer = null;
+
+        let towerSlots = new Array(8).fill(null);
+        let enemies = [];
+        let projectiles = [];
+        let laserBeams = [];
+        let particles = [];
+        let rings = [];
+        let floatingTexts = [];
+        let spawnQueue = [];
+        let spawnTimer = 0;
+        let hoverSlotIndex = -1;
+        let inspectedSlotIndex = -1;
+        let dashOffset = 0;
+
+        // Combo 與 螢幕微震動
+        let comboCount = 0;
+        let comboTimer = 0;
+        let shakeTime = 0;
+        let shakeIntensity = 0;
+
+        // 牌型連攜共振狀態
+        let synergyLinks = [];
+        let towerSynergyBuffs = new Array(8).fill(null).map(() => ({ dmgMult: 1, rateMult: 1, splashMult: 1, chainBonus: 0, labels: [] }));
+        let activeSynergySummary = [];
+
+        function triggerShake(intensity = 2.6, duration = 0.08) {
+            shakeIntensity = Math.max(shakeIntensity, intensity);
+            shakeTime = Math.max(shakeTime, duration);
+        }
+
+        function spawnRing(x, y, maxR, color) {
+            rings.push({ x, y, r: 10, maxR, color, life: 0.45, maxLife: 0.45 });
+        }
+
+        function beginWaveCountdown() {
+            if (isGameOver || awaitingReward || waveActive) return;
+            isCountingDown = true;
+            countdownTimer = 3.0;
+            lastCountdownInt = 3;
+            playSfx('tick');
+            updateUI();
+        }
+
+        /**
+         * 動態偵測場上 4 種撲克牌型連攜／共振
+         */
+        function recomputeSynergies() {
+            synergyLinks = [];
+            activeSynergySummary = [];
+            towerSynergyBuffs = new Array(8).fill(null).map(() => ({ dmgMult: 1, rateMult: 1, splashMult: 1, chainBonus: 0, labels: [] }));
+
+            const highIdxs = [], pairIdxs = [], twoPairIdxs = [], straightIdxs = [], flushIdxs = [], royalIdxs = [];
+            towerSlots.forEach((t, idx) => {
+                if (!t) return;
+                if (t.key === 'HIGH_CARD') highIdxs.push(idx);
+                if (t.key === 'PAIR') pairIdxs.push(idx);
+                if (t.key === 'TWO_PAIR') twoPairIdxs.push(idx);
+                if (t.key === 'STRAIGHT') straightIdxs.push(idx);
+                if (t.key === 'FLUSH') flushIdxs.push(idx);
+                if (t.key === 'FULL_HOUSE' || t.key === 'FOUR_OF_A_KIND') royalIdxs.push(idx);
+            });
+
+            if (highIdxs.length > 0 && pairIdxs.length > 0 && twoPairIdxs.length > 0) {
+                [...highIdxs, ...pairIdxs, ...twoPairIdxs].forEach(i => {
+                    towerSynergyBuffs[i].rateMult *= 1.25;
+                    towerSynergyBuffs[i].labels.push('階梯陣型(速+25%)');
+                });
+                synergyLinks.push({ fromIdx: highIdxs[0], toIdx: pairIdxs[0], color: '#f4a261' });
+                synergyLinks.push({ fromIdx: pairIdxs[0], toIdx: twoPairIdxs[0], color: '#f4a261' });
+                activeSynergySummary.push({ title: '階梯', color: '#f4a261', desc: '高牌+一對+兩對：連線塔射速 +25%' });
+            }
+
+            if (straightIdxs.length >= 2) {
+                straightIdxs.forEach(i => {
+                    towerSynergyBuffs[i].dmgMult *= 1.20;
+                    towerSynergyBuffs[i].chainBonus += 1;
+                    towerSynergyBuffs[i].labels.push('順子共振(傷+20%/彈跳+1)');
+                });
+                for (let k = 0; k < straightIdxs.length - 1; k++) {
+                    synergyLinks.push({ fromIdx: straightIdxs[k], toIdx: straightIdxs[k + 1], color: '#e9c46a' });
+                }
+                activeSynergySummary.push({ title: '順子共振', color: '#e9c46a', desc: '≥2座順子：傷害 +20%、連鎖彈跳 +1' });
+            }
+
+            if (flushIdxs.length >= 2) {
+                flushIdxs.forEach(i => {
+                    towerSynergyBuffs[i].splashMult *= 1.30;
+                    towerSynergyBuffs[i].labels.push('同花共鳴(範圍+30%)');
+                });
+                for (let k = 0; k < flushIdxs.length - 1; k++) {
+                    synergyLinks.push({ fromIdx: flushIdxs[k], toIdx: flushIdxs[k + 1], color: '#7ec8e3' });
+                }
+                activeSynergySummary.push({ title: '同花共鳴', color: '#7ec8e3', desc: '≥2座同花：爆破範圍 +30%、緩速強化' });
+            }
+
+            if (royalIdxs.length > 0) {
+                let anyLinked = false;
+                royalIdxs.forEach(rIdx => {
+                    const rp = activeLayout.platforms[rIdx];
+                    towerSlots.forEach((other, oIdx) => {
+                        if (!other || oIdx === rIdx) return;
+                        const op = activeLayout.platforms[oIdx];
+                        if (Math.hypot(op.x - rp.x, op.y - rp.y) <= 210) {
+                            anyLinked = true;
+                            towerSynergyBuffs[oIdx].dmgMult *= 1.35;
+                            if (!towerSynergyBuffs[oIdx].labels.includes('皇家連線(傷+35%)')) {
+                                towerSynergyBuffs[oIdx].labels.push('皇家連線(傷+35%)');
+                            }
+                            synergyLinks.push({ fromIdx: rIdx, toIdx: oIdx, color: '#9d4edd' });
+                        }
+                    });
+                });
+                if (anyLinked) {
+                    activeSynergySummary.push({ title: '皇家連線', color: '#9d4edd', desc: '葫蘆/鐵支相鄰塔：傷害 +35%' });
+                }
+            }
+
+            renderSynergyBar();
+        }
+
+        function renderSynergyBar() {
+            synergyListEl.innerHTML = '';
+            if (activeSynergySummary.length === 0) {
+                synergyListEl.innerHTML = '<span class="text-[10px] font-bold text-[#6e949f] whitespace-nowrap">無啟動</span>';
+                return;
+            }
+            activeSynergySummary.forEach(syn => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'relic-chip px-2 py-0.5 rounded-md text-[10px] font-black text-[#1a323c] whitespace-nowrap flex-none';
+                chip.style.backgroundColor = syn.color;
+                chip.textContent = syn.title;
+                chip.addEventListener('click', () => { playSfx('click'); showTooltip(syn.title, syn.desc); });
+                synergyListEl.appendChild(chip);
+            });
+        }
+
+        function showTooltip(title, desc) {
+            rtTitle.textContent = title;
+            rtDesc.textContent = desc;
+            relicTooltip.classList.remove('hidden');
+            if (tooltipTimer) clearTimeout(tooltipTimer);
+            tooltipTimer = setTimeout(() => relicTooltip.classList.add('hidden'), 2800);
+        }
+
+        function renderRelicBar() {
+            relicListEl.innerHTML = '';
+            const ownedIds = Object.keys(relicStacks).filter(id => relicStacks[id] > 0);
+            if (ownedIds.length === 0) {
+                relicListEl.innerHTML = '<span class="text-[10px] font-bold text-[#6e949f] whitespace-nowrap">尚未獲得遺物</span>';
+                return;
+            }
+            ownedIds.forEach(id => {
+                const relic = RELIC_POOL.find(r => r.id === id);
+                if (!relic) return;
+                const count = relicStacks[id];
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'relic-chip w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-black text-[#f8f5ec] flex-none';
+                chip.style.backgroundColor = relic.accent;
+                chip.innerHTML = `${relic.icon}${count > 1 ? `<span class="relic-stack-badge">×${count}</span>` : ''}`;
+                chip.addEventListener('click', () => { playSfx('click'); showTooltip(`${relic.icon} ${relic.title} ×${count}`, `${relic.desc}（${relic.stackText(count)}）`); });
+                relicListEl.appendChild(chip);
+            });
+        }
+
+        // 路徑與 HiDPI
+        function computePathMetrics(pts) {
+            pathCumulativeLen = [0];
+            let acc = 0;
+            for (let i = 1; i < pts.length; i++) {
+                acc += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+                pathCumulativeLen.push(acc);
+            }
+            totalPathLen = Math.max(1, acc);
+        }
+
+        function getPointAtProgress(t) {
+            const clamped = Math.max(0, Math.min(1, t));
+            const targetDist = clamped * totalPathLen;
+            const pts = activeLayout.path;
+            for (let i = 1; i < pathCumulativeLen.length; i++) {
+                if (targetDist <= pathCumulativeLen[i]) {
+                    const segStart = pathCumulativeLen[i - 1];
+                    const segLen = Math.max(0.001, pathCumulativeLen[i] - segStart);
+                    const localT = (targetDist - segStart) / segLen;
+                    return {
+                        x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * localT,
+                        y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * localT
+                    };
+                }
+            }
+            return { x: pts[pts.length - 1].x, y: pts[pts.length - 1].y };
+        }
+
+        function resizeCanvas() {
+            const rect = canvasContainer.getBoundingClientRect();
+            cssWidth = Math.max(1, rect.width);
+            cssHeight = Math.max(1, rect.height);
+            dpr = Math.max(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(cssWidth * dpr);
+            canvas.height = Math.round(cssHeight * dpr);
+
+            currentMode = window.innerHeight > window.innerWidth ? 'portrait' : 'landscape';
+            activeLayout = LAYOUTS[currentMode];
+            computePathMetrics(activeLayout.path);
+
+            scale = Math.min(cssWidth / activeLayout.w, cssHeight / activeLayout.h);
+            offsetX = (cssWidth - activeLayout.w * scale) / 2;
+            offsetY = (cssHeight - activeLayout.h * scale) / 2;
+        }
+
+        function screenToWorld(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return { x: (clientX - rect.left - offsetX) / scale, y: (clientY - rect.top - offsetY) / scale };
+        }
+
+        // 牌組系統
+        function makeCard(suit, rank, isJoker = false, enhanced = false) {
+            return { id: `c_${cardIdSeq++}`, suit, rank, isJoker, enhanced };
+        }
+
+        function initMasterDeck() {
+            masterDeck = [];
+            for (const suit of SUITS) for (const rank of RANKS) masterDeck.push(makeCard(suit, rank, false, false));
+            masterDeck.push(makeCard(null, null, true, false));
+            refillDrawPile();
+        }
+
+        function refillDrawPile() {
+            drawPile = masterDeck.map(c => ({ ...c }));
+            for (let i = drawPile.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [drawPile[i], drawPile[j]] = [drawPile[j], drawPile[i]];
+            }
+        }
+
+        function drawOneCard() {
+            if (drawPile.length === 0) refillDrawPile();
+            return drawPile.pop();
+        }
+
+        function drawToFive() {
+            while (hand.length < 5) hand.push(drawOneCard());
+            selectedIds.clear();
+            renderHand();
+            updateUI();
+            if (inspectedSlotIndex !== -1) updateTowerInfoCard();
+        }
+
+        function isConsecutiveWithJokers(nonJokerVals, totalLen) {
+            if (totalLen < 3) return false;
+            const unique = [...new Set(nonJokerVals)];
+            if (unique.length !== nonJokerVals.length) return false;
+            const checkRange = (arr) => {
+                for (let start = 1; start <= 15 - totalLen; start++) {
+                    const end = start + totalLen - 1;
+                    if (arr.every(v => v >= start && v <= end)) return true;
+                }
+                return false;
+            };
+            if (checkRange(unique)) return true;
+            if (unique.includes(14)) return checkRange(unique.map(v => (v === 14 ? 1 : v)));
+            return false;
+        }
+
+        function evaluatePokerHand(cards) {
+            if (!cards || cards.length === 0) return null;
+            const jokers = cards.filter(c => c.isJoker);
+            const normals = cards.filter(c => !c.isJoker);
+            const jokerCount = jokers.length;
+            const enhancedCount = cards.filter(c => c.enhanced).length;
+            const hasHeart = normals.some(c => c.suit.id === 'H');
+
+            const rankCounts = {};
+            normals.forEach(c => { rankCounts[c.rank.val] = (rankCounts[c.rank.val] || 0) + 1; });
+            const counts = Object.values(rankCounts).sort((a, b) => b - a);
+            const maxSame = (counts[0] || 0) + jokerCount;
+            const secondSame = counts[1] || 0;
+
+            const isStraight = isConsecutiveWithJokers(normals.map(c => c.rank.val), cards.length);
+            const isFlush = cards.length === 5 && new Set(normals.map(c => c.suit.id)).size <= 1;
+
+            let key = 'HIGH_CARD';
+            if (maxSame >= 4) key = 'FOUR_OF_A_KIND';
+            else if (counts[0] && counts[1] && (counts[0] + counts[1] + jokerCount >= 5) && maxSame >= 3) key = 'FULL_HOUSE';
+            else if (isFlush) key = 'FLUSH';
+            else if (isStraight) key = 'STRAIGHT';
+            else if (maxSame >= 3) key = 'THREE_OF_A_KIND';
+            else if (counts.length >= 2 && secondSame >= 2) key = 'TWO_PAIR';
+            else if (maxSame >= 2) key = 'PAIR';
+
+            const base = HAND_TIERS[key];
+            const isRedDominant = normals.length > 0 ? normals.filter(c => c.suit.isRed).length >= normals.filter(c => !c.suit.isRed).length : true;
+            const avgRank = normals.length > 0 ? normals.reduce((a, c) => a + c.rank.val, 0) / normals.length : 12;
+            const goldMult = enhancedCount > 0 ? 1 + enhancedCount * 0.25 : 1;
+            const baseDmgRaw = base.dmg * (1 + (avgRank - 2) * 0.03);
+
+            let dmg = baseDmgRaw * goldMult;
+            if (hasHeart) dmg *= (1 + getRelicCount('heart_cup') * 0.25);
+            if (jokerCount > 0) dmg *= (1 + getRelicCount('joker_crown') * 0.35);
+
+            return {
+                key, ...base, displayName: key === 'STRAIGHT' ? '順子(3張+)' : base.name,
+                hasHeart, hasJoker: jokerCount > 0, hasEnhanced: enhancedCount > 0, goldMult,
+                color: jokerCount > 0 ? PALETTE.awakenGold : (isRedDominant ? PALETTE.coral : PALETTE.darkBlue),
+                baseDmgRaw, dmg: Math.round(dmg),
+                fireRate: +Math.max(0.10, base.rate / (1 + getRelicCount('wind_gears') * 0.15)).toFixed(2),
+                range: Math.round(base.range * (1 + getRelicCount('prism') * 0.12))
+            };
+        }
+
+        function getTowerStats(t, slotIdx) {
+            const syn = (slotIdx !== undefined && towerSynergyBuffs[slotIdx]) ? towerSynergyBuffs[slotIdx] : { dmgMult: 1, rateMult: 1, splashMult: 1, chainBonus: 0, labels: [] };
+            const anvilPerLvl = 0.60 + getRelicCount('anvil') * 0.20;
+            let dmg = t.baseDmg * (1 + (t.level - 1) * anvilPerLvl) * (t.goldMult || 1) * syn.dmgMult;
+
+            if (t.hasHeart) dmg *= (1 + getRelicCount('heart_cup') * 0.25);
+            if (t.hasJoker) dmg *= (1 + getRelicCount('joker_crown') * 0.35);
+            if (t.level >= 5) dmg *= (1 + getRelicCount('gemini') * 0.15);
+
+            let rateDivisor = (1 + (t.level - 1) * 0.10) * (1 + getRelicCount('wind_gears') * 0.15) * syn.rateMult;
+            if (t.level >= 10) {
+                dmg *= (1.65 + (t.level - 10) * 0.15) * (1 + getRelicCount('legend_badge') * 0.40);
+                rateDivisor *= 1.25 * (1 + getRelicCount('legend_badge') * 0.20);
+            }
+
+            return {
+                dmg: Math.round(dmg),
+                rate: Math.max(0.08, t.baseRate / rateDivisor),
+                range: Math.round((t.baseRange + (t.level - 1) * 14) * (1 + getRelicCount('prism') * 0.12)),
+                splashMult: syn.splashMult,
+                chainBonus: syn.chainBonus,
+                synLabels: syn.labels
+            };
+        }
+
+        function findUpgradeTargetForSelected() {
+            if (isPaused || actionsLeft <= 0) return null;
+            const selectedCards = hand.filter(c => selectedIds.has(c.id));
+            if (selectedCards.length === 0) return null;
+            const isAllJoker = selectedCards.every(c => c.isJoker);
+            const ev = evaluatePokerHand(selectedCards);
+            if (!ev) return null;
+
+            let bestSlot = -1, bestLevel = -1;
+            towerSlots.forEach((t, idx) => {
+                if (!t) return;
+                if ((isAllJoker || t.key === ev.key) && t.level > bestLevel) { bestLevel = t.level; bestSlot = idx; }
+            });
+            return bestSlot === -1 ? null : { slotIndex: bestSlot, level: bestLevel, cards: selectedCards, evalResult: ev };
+        }
+
+        function performTowerUpgrade(slotIndex, cardsToConsume) {
+            if (isPaused || actionsLeft <= 0) return;
+            const t = towerSlots[slotIndex];
+            if (!t) return;
+            actionsLeft--;
+            const pos = activeLayout.platforms[slotIndex];
+            const prevLevel = t.level;
+            t.level++;
+            t.popAnim = (t.level === 5 || t.level === 10) ? 1.48 : 1.28;
+
+            const enhCount = cardsToConsume.filter(c => c.enhanced).length;
+            if (enhCount > 0) t.goldMult = (t.goldMult || 1) + enhCount * 0.25;
+            if (cardsToConsume.some(c => !c.isJoker && c.suit.id === 'H')) t.hasHeart = true;
+            if (cardsToConsume.some(c => c.isJoker)) t.hasJoker = true;
+
+            const diceCnt = getRelicCount('gold_dice');
+            if (diceCnt > 0) {
+                lives = Math.min(20, lives + diceCnt);
+                gold += diceCnt * 8;
+                floatingTexts.push({ x: pos.x, y: pos.y - 68, text: `+${diceCnt}命 +${diceCnt * 8}金`, color: '#a7f3d0', life: 0.95 });
+            }
+
+            if (prevLevel < 10 && t.level >= 10) {
+                playSfx('legend'); triggerShake(6, 0.25);
+                spawnRing(pos.x, pos.y, 90, PALETTE.legendPurple);
+                spawnBurst(pos.x, pos.y - 8, PALETTE.legendPurple, 30);
+                floatingTexts.push({ x: pos.x, y: pos.y - 48, text: '♛ 傳說突破！', color: '#e0aaff', life: 1.5, big: true });
+            } else if (prevLevel < 5 && t.level >= 5) {
+                playSfx('awaken'); triggerShake(4, 0.16);
+                spawnRing(pos.x, pos.y, 75, PALETTE.awakenGold);
+                spawnBurst(pos.x, pos.y - 8, PALETTE.awakenGold, 24);
+                floatingTexts.push({ x: pos.x, y: pos.y - 46, text: '★ 覺醒！', color: PALETTE.awakenGold, life: 1.35, big: true });
+            } else {
+                playSfx('build');
+                spawnBurst(pos.x, pos.y - 8, t.level >= 10 ? PALETTE.legendPurple : PALETTE.upgradeGold, 16);
+                floatingTexts.push({ x: pos.x, y: pos.y - 42, text: `▲ Lv.${t.level}`, color: t.level >= 10 ? '#e0aaff' : PALETTE.upgradeGold, life: 0.95 });
+            }
+
+            const consumeIds = new Set(cardsToConsume.map(c => c.id));
+            hand = hand.filter(c => !consumeIds.has(c.id));
+            recomputeSynergies();
+            drawToFive();
+        }
+
+        function renderHand() {
+            handContainer.innerHTML = '';
+            handContainer.classList.toggle('paused-lock', isPaused);
+            hand.forEach(card => {
+                const isSelected = selectedIds.has(card.id);
+                const el = document.createElement('button');
+                el.type = 'button';
+                el.disabled = isPaused;
+                el.className = `poker-card ${card.isJoker ? 'is-joker' : ''} ${card.enhanced ? 'is-enhanced' : ''} ${isSelected ? 'selected' : ''}`;
+                if (card.isJoker) {
+                    el.innerHTML = `<div class="text-[10px] font-black text-left leading-none">WILD</div><div class="text-2xl leading-none self-center font-black">★</div><div class="text-[10px] font-black text-center leading-none">鬼牌</div>`;
+                } else {
+                    el.style.color = card.suit.color;
+                    el.innerHTML = `<div class="flex items-center justify-between w-full leading-none font-black text-xs"><span>${card.rank.label}</span><span>${card.suit.symbol}</span></div><div class="text-2xl leading-none self-center font-black">${card.suit.symbol}</div><div class="flex items-center justify-between w-full leading-none font-black text-[10px] rotate-180"><span>${card.rank.label}</span><span>${card.suit.symbol}</span></div>`;
+                }
+                el.addEventListener('click', () => {
+                    if (isPaused || isGameOver || awaitingReward) return;
+                    playSfx('card');
+                    if (selectedIds.has(card.id)) selectedIds.delete(card.id);
+                    else if (selectedIds.size < 5) selectedIds.add(card.id);
+                    renderHand(); updateHandPreview();
+                    if (inspectedSlotIndex !== -1) updateTowerInfoCard();
+                });
+                handContainer.appendChild(el);
+            });
+            updateHandPreview();
+        }
+
+        function updateHandPreview() {
+            const selectedCards = hand.filter(c => selectedIds.has(c.id));
+            const evalResult = evaluatePokerHand(selectedCards);
+
+            // 暫停期間嚴格禁止棄牌與一鍵升級
+            btnDiscard.disabled = isPaused || selectedCards.length === 0 || discardsLeft <= 0 || isGameOver || awaitingReward;
+
+            if (isPaused) {
+                btnAutoUpgrade.disabled = true; btnAutoUpgrade.textContent = '已暫停';
+            } else if (isGameOver || awaitingReward) {
+                btnAutoUpgrade.disabled = true; btnAutoUpgrade.textContent = '一鍵升級';
+            } else if (actionsLeft <= 0) {
+                btnAutoUpgrade.disabled = true; btnAutoUpgrade.textContent = 'AP已用完';
+            } else if (selectedCards.length === 0) {
+                btnAutoUpgrade.disabled = true; btnAutoUpgrade.textContent = '請先選牌';
+            } else {
+                const target = findUpgradeTargetForSelected();
+                btnAutoUpgrade.disabled = !target;
+                btnAutoUpgrade.textContent = target ? `一鍵升 Lv.${target.level}` : '無同牌型塔';
+            }
+
+            if (isPaused) {
+                handBadge.textContent = '暫停中（無法操作）';
+                handBadge.style.color = '#e76f51';
+                handStats.innerHTML = '<span>恢復遊戲後可建塔與合成</span>';
+                return;
+            }
+
+            if (!evalResult) {
+                handBadge.textContent = actionsLeft <= 0 ? 'AP 已用完' : '請先選牌';
+                handBadge.style.color = actionsLeft <= 0 ? '#e76f51' : '#e9c46a';
+                handStats.innerHTML = '<span>3張順子・Lv.5覺醒・Lv.10傳說</span>';
+                return;
+            }
+            const isAllJoker = selectedCards.every(c => c.isJoker);
+            const upgradable = actionsLeft > 0 && towerSlots.some(t => t && (isAllJoker || t.key === evalResult.key));
+            handBadge.textContent = isAllJoker ? '萬用鬼牌 (可升任意塔)' : (upgradable ? `${evalResult.displayName} ▲可升` : evalResult.displayName);
+            handBadge.style.color = upgradable ? '#e9c46a' : '#f8f5ec';
+
+            const extra = [];
+            if (evalResult.shots > 1) extra.push(`${evalResult.shots}連`);
+            if (evalResult.splash > 0) extra.push('爆破');
+            if (evalResult.hasEnhanced) extra.push('金卡');
+            handStats.innerHTML = `<span class="text-[#f4a261]">傷${evalResult.dmg}</span><span class="text-[#489e97]">速${(1 / evalResult.fireRate).toFixed(1)}</span><span class="text-[#f8f5ec]">程${evalResult.range}</span>${extra.length ? `<span class="text-[#e76f51]">${extra.join('・')}</span>` : ''}`;
+        }
+
+        function updateTowerInfoCard() {
+            const t = inspectedSlotIndex !== -1 ? towerSlots[inspectedSlotIndex] : null;
+            if (!t) { towerInfoCard.classList.add('hidden'); return; }
+            const st = getTowerStats(t, inspectedSlotIndex);
+            tiColorBadge.style.backgroundColor = t.level >= 10 ? PALETTE.legendPurple : t.color;
+            tiName.textContent = t.name;
+            tiLevel.textContent = `Lv.${t.level}`;
+            tiLevel.style.color = t.level >= 10 ? '#e0aaff' : '#e9c46a';
+            tiDmg.textContent = st.dmg;
+            tiRate.textContent = `${(1 / st.rate).toFixed(1)}/s`;
+            tiRange.textContent = st.range;
+            tiKills.textContent = t.kills || 0;
+
+            tiAwakenBadge.classList.toggle('hidden', t.level < 5 || t.level >= 10);
+            tiLegendBadge.classList.toggle('hidden', t.level < 10);
+            tiGoldBadge.classList.toggle('hidden', !(t.goldMult > 1));
+            tiJokerBadge.classList.toggle('hidden', !t.hasJoker);
+            if (st.synLabels.length > 0) {
+                tiSynergyDesc.classList.remove('hidden');
+                tiSynergyDesc.textContent = `羈絆：${st.synLabels.join(' / ')}`;
+            } else {
+                tiSynergyDesc.classList.add('hidden');
+            }
+            tiAwakenDesc.style.color = t.level >= 10 ? '#e0aaff' : (t.level >= 5 ? '#e9c46a' : '#9bc9c4');
+            tiAwakenDesc.textContent = HAND_TIERS[t.key].awakenDesc;
+
+            const refund = 10 + t.level * 12 + t.tier * 4;
+            tiSellBtn.textContent = `拆塔 +${refund}金`;
+            tiSellBtn.disabled = isPaused;
+
+            const selectedCards = hand.filter(c => selectedIds.has(c.id));
+            const isAllJoker = selectedCards.length > 0 && selectedCards.every(c => c.isJoker);
+            const ev = selectedCards.length > 0 ? evaluatePokerHand(selectedCards) : null;
+            if (isPaused) { tiUpgradeBtn.disabled = true; tiUpgradeBtn.textContent = '暫停中'; }
+            else if (actionsLeft <= 0) { tiUpgradeBtn.disabled = true; tiUpgradeBtn.textContent = 'AP 已用完'; }
+            else if (!ev) { tiUpgradeBtn.disabled = true; tiUpgradeBtn.textContent = `選「${t.name}」/鬼牌`; }
+            else if (isAllJoker || ev.key === t.key) { tiUpgradeBtn.disabled = false; tiUpgradeBtn.textContent = `升級此塔 (${selectedCards.length}張)`; }
+            else { tiUpgradeBtn.disabled = true; tiUpgradeBtn.textContent = `需「${t.name}」`; }
+            towerInfoCard.classList.remove('hidden');
+        }
+
+        function closeTowerInfo() { inspectedSlotIndex = -1; towerInfoCard.classList.add('hidden'); }
+
+        function updateUI() {
+            if (wave > bestWave) { bestWave = wave; localStorage.setItem(STORAGE_KEY_BEST_WAVE, String(bestWave)); }
+            btnDifficulty.textContent = currentDiff.name;
+            btnDifficulty.style.backgroundColor = currentDiff.color;
+            uiWave.textContent = wave; uiLives.textContent = lives;
+            uiEnemies.textContent = enemies.length + spawnQueue.length;
+            uiGold.textContent = gold; shopGoldEl.textContent = gold;
+            uiAp.textContent = `${actionsLeft}/${getMaxAp()}`;
+            uiAp.style.color = actionsLeft > 0 ? '#f8f5ec' : '#e76f51';
+            uiBestWave.textContent = bestWave; uiBestWaveP.textContent = bestWave;
+            uiDeckCount.textContent = drawPile.length; uiDeckCountP.textContent = drawPile.length;
+            uiDiscards.textContent = discardsLeft;
+
+            // 倒數狀態顯示
+            if (isCountingDown && !waveActive && !awaitingReward && !isGameOver) {
+                uiCountdownPill.classList.remove('hidden');
+                uiCountdownSec.textContent = Math.max(0, countdownTimer).toFixed(1);
+            } else {
+                uiCountdownPill.classList.add('hidden');
+            }
+
+            const label = awaitingReward ? '整頓中' : (waveActive ? `波次 ${wave}` : (isCountingDown ? '立即開戰' : '立即開戰'));
+            const disabled = waveActive || awaitingReward || isGameOver || isPaused;
+            btnWaveTop.textContent = label; btnWaveTop.disabled = disabled;
+            btnWaveBottom.textContent = label; btnWaveBottom.disabled = disabled;
+        }
+
+        function handleDiscard() {
+            if (isPaused || discardsLeft <= 0 || selectedIds.size === 0 || isGameOver || awaitingReward) return;
+            playSfx('card'); discardsLeft--;
+            hand = hand.filter(c => !selectedIds.has(c.id));
+            drawToFive();
+        }
+
+        function interactWithSlot(idx) {
+            if (idx === -1) { closeTowerInfo(); return; }
+            if (isGameOver || awaitingReward) return;
+            const pos = activeLayout.platforms[idx];
+            const existing = towerSlots[idx];
+
+            // 暫停期間禁止建塔與合成，僅允許檢視已建造防禦塔
+            if (isPaused) {
+                if (existing) {
+                    inspectedSlotIndex = idx;
+                    updateTowerInfoCard();
+                } else {
+                    floatingTexts.push({ x: pos.x, y: pos.y - 30, text: '暫停中無法建塔', color: PALETTE.coral, life: 0.8 });
+                }
+                return;
+            }
+
+            const selectedCards = hand.filter(c => selectedIds.has(c.id));
+
+            if (!existing) {
+                if (selectedCards.length === 0) { closeTowerInfo(); return; }
+                if (actionsLeft <= 0) { floatingTexts.push({ x: pos.x, y: pos.y - 34, text: 'AP 已用完', color: PALETTE.coral, life: 0.8 }); return; }
+                actionsLeft--;
+                const info = evaluatePokerHand(selectedCards);
+                towerSlots[idx] = {
+                    key: info.key, tier: info.tier, name: info.name, level: 1, kills: 0,
+                    color: info.color, goldMult: info.goldMult, hasHeart: info.hasHeart, hasJoker: info.hasJoker,
+                    baseDmg: info.baseDmgRaw, baseRate: HAND_TIERS[info.key].rate, baseRange: HAND_TIERS[info.key].range,
+                    splash: info.splash, shots: info.shots, cooldown: 0, angle: 0, recoil: 0, popAnim: 1.22
+                };
+                playSfx('build');
+                spawnBurst(pos.x, pos.y - 6, info.color, 10);
+                floatingTexts.push({ x: pos.x, y: pos.y - 36, text: `${info.name} Lv.1`, color: PALETTE.cream, life: 0.75 });
+                hand = hand.filter(c => !selectedIds.has(c.id));
+                recomputeSynergies(); drawToFive(); closeTowerInfo();
+            } else {
+                const isAllJoker = selectedCards.length > 0 && selectedCards.every(c => c.isJoker);
+                const info = selectedCards.length > 0 ? evaluatePokerHand(selectedCards) : null;
+                if (info && (isAllJoker || info.key === existing.key) && actionsLeft > 0) {
+                    performTowerUpgrade(idx, selectedCards);
+                    if (inspectedSlotIndex === idx) updateTowerInfoCard();
+                } else {
+                    playSfx('click'); inspectedSlotIndex = idx; updateTowerInfoCard();
+                }
+            }
+        }
+
+        class FlatEnemy {
+            constructor(waveNum, kind = 'normal', startProgress = 0) {
+                this.kind = kind;
+                this.progress = startProgress;
+                const baseHp = (38 + (waveNum - 1) * 38 + Math.pow(waveNum, 1.65) * 10) * currentDiff.hpMult;
+                const spdMult = currentDiff.speedMult;
+
+                if (kind === 'fast') {
+                    this.maxHp = Math.round(baseHp * 0.65); this.speedPx = (115 + Math.min(waveNum * 4, 58)) * spdMult;
+                    this.radius = 13; this.rewardGold = 6; this.dmgLives = 1;
+                } else if (kind === 'tank') {
+                    this.maxHp = Math.round(baseHp * 2.2); this.speedPx = (46 + Math.min(waveNum * 2.5, 30)) * spdMult;
+                    this.radius = 21; this.rewardGold = 11; this.dmgLives = 2;
+                } else if (kind === 'splitter') {
+                    this.maxHp = Math.round(baseHp * 1.15); this.speedPx = (68 + Math.min(waveNum * 4, 48)) * spdMult;
+                    this.radius = 17; this.rewardGold = 8; this.dmgLives = 1;
+                } else if (kind === 'mini') {
+                    this.maxHp = Math.round(baseHp * 0.45); this.speedPx = (92 + Math.min(waveNum * 4, 50)) * spdMult;
+                    this.radius = 10; this.rewardGold = 4; this.dmgLives = 1;
+                } else if (kind === 'boss') {
+                    this.maxHp = Math.round(baseHp * 8.5); this.speedPx = (38 + Math.min(waveNum * 1.5, 22)) * spdMult;
+                    this.radius = 31; this.rewardGold = 75; this.dmgLives = 5;
+                } else {
+                    this.maxHp = Math.round(baseHp); this.speedPx = (70 + Math.min(waveNum * 4.5, 60)) * spdMult;
+                    this.radius = 16; this.rewardGold = 6; this.dmgLives = 1;
+                }
+                this.hp = this.maxHp; this.dead = false; this.reachedEnd = false;
+                this.hitFlash = 0; this.slowTimer = 0; this.slowFactor = 1;
+                const pt = getPointAtProgress(startProgress); this.x = pt.x; this.y = pt.y;
+            }
+            applySlow(factor, duration) {
+                this.slowFactor = Math.min(this.slowFactor, factor);
+                this.slowTimer = Math.max(this.slowTimer, duration);
+            }
+            update(dt) {
+                if (this.hitFlash > 0) this.hitFlash -= dt;
+                if (this.slowTimer > 0) { this.slowTimer -= dt; if (this.slowTimer <= 0) this.slowFactor = 1; }
+                this.progress += (this.speedPx * this.slowFactor * dt) / totalPathLen;
+                if (this.progress >= 1) { this.progress = 1; this.reachedEnd = true; }
+                const pt = getPointAtProgress(this.progress); this.x = pt.x; this.y = pt.y;
+            }
+            draw() {
+                const r = this.radius;
+                ctx.save(); ctx.translate(this.x, this.y);
+                ctx.fillStyle = PALETTE.enemyShadow;
+                ctx.beginPath(); ctx.ellipse(0, r * 0.72, r * 0.9, r * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+
+                let bodyColor = PALETTE.enemyRed;
+                if (this.kind === 'fast') bodyColor = PALETTE.enemyFast;
+                else if (this.kind === 'tank') bodyColor = PALETTE.enemyTank;
+                else if (this.kind === 'splitter' || this.kind === 'mini') bodyColor = PALETTE.enemySplit;
+                else if (this.kind === 'boss') bodyColor = '#b83b28';
+                if (this.slowTimer > 0) bodyColor = PALETTE.enemySlow;
+                if (this.hitFlash > 0) bodyColor = '#ffffff';
+
+                if (this.kind === 'boss') {
+                    ctx.fillStyle = PALETTE.awakenGold;
+                    ctx.beginPath();
+                    for (let i = 0; i < 8; i++) {
+                        const a = (Math.PI / 4) * i + dashOffset * 0.02;
+                        const px = Math.cos(a) * (r + 5), py = Math.sin(a) * (r + 5);
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath(); ctx.fill();
+                    ctx.fillStyle = bodyColor; ctx.beginPath(); ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = PALETTE.cream; ctx.fillRect(-6, -6, 12, 12);
+                } else if (this.kind === 'fast') {
+                    ctx.fillStyle = bodyColor;
+                    ctx.beginPath(); ctx.moveTo(0, -r * 1.15); ctx.lineTo(r * 1.1, r * 0.9); ctx.lineTo(-r * 1.1, r * 0.9); ctx.closePath(); ctx.fill();
+                } else if (this.kind === 'tank') {
+                    ctx.fillStyle = bodyColor;
+                    ctx.beginPath();
+                    for (let i = 0; i < 6; i++) {
+                        const a = (Math.PI / 3) * i - Math.PI / 6;
+                        const px = Math.cos(a) * r, py = Math.sin(a) * r;
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath(); ctx.fill();
+                    ctx.fillStyle = PALETTE.cream; ctx.fillRect(-r * 0.3, -r * 0.3, r * 0.6, r * 0.6);
+                } else if (this.kind === 'splitter' || this.kind === 'mini') {
+                    ctx.fillStyle = bodyColor;
+                    ctx.beginPath(); ctx.moveTo(0, -r * 1.1); ctx.lineTo(r * 1.1, 0); ctx.lineTo(0, r * 1.1); ctx.lineTo(-r * 1.1, 0); ctx.closePath(); ctx.fill();
+                } else {
+                    ctx.fillStyle = bodyColor; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+                }
+
+                const bw = this.kind === 'boss' ? 60 : 32, bh = this.kind === 'boss' ? 6 : 4;
+                ctx.fillStyle = PALETTE.enemyShadow; ctx.fillRect(-bw / 2, -r - 12, bw, bh);
+                const ratio = Math.max(0, this.hp / this.maxHp);
+                ctx.fillStyle = this.kind === 'boss' ? PALETTE.awakenGold : (ratio > 0.4 ? PALETTE.cream : PALETTE.enemyRed);
+                ctx.fillRect(-bw / 2, -r - 12, bw * ratio, bh);
+                ctx.restore();
+            }
+        }
+
+        function spawnBurst(x, y, color, count = 7) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2, spd = 45 + Math.random() * 90;
+                particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, size: 4 + Math.random() * 4, color, life: 0.28 + Math.random() * 0.16 });
+            }
+        }
+
+        function dealDamage(enemy, amount, sourceTower, isCrit = false, isSplash = false) {
+            if (!enemy || enemy.dead) return;
+            enemy.hp -= amount;
+            enemy.hitFlash = 0.085;
+            if (isCrit) playSfx('crit');
+
+            // V11：每次子彈命中敵人都觸發俐落的微震動回饋（暴擊、爆破、Boss 命中更強）
+            if (enemy.kind === 'boss') {
+                triggerShake(isCrit ? 5.2 : 3.2, 0.09);
+            } else if (isCrit) {
+                triggerShake(4.0, 0.09);
+            } else if (isSplash) {
+                triggerShake(2.8, 0.075);
+            } else {
+                triggerShake(1.6, 0.05);
+            }
+
+            floatingTexts.push({
+                x: enemy.x + (Math.random() - 0.5) * 14, y: enemy.y - 16,
+                text: isCrit ? `${amount}!` : `${amount}`,
+                color: isCrit ? PALETTE.awakenGold : '#f8f5ec',
+                life: isCrit ? 0.55 : 0.4
+            });
+
+            if (enemy.hp <= 0 && !enemy.dead) {
+                enemy.dead = true;
+                totalKills++;
+                comboCount++;
+                comboTimer = 2.6;
+                comboNumEl.textContent = comboCount;
+                comboBadge.classList.remove('hidden');
+                comboNumEl.classList.remove('combo-pop');
+                void comboNumEl.offsetWidth;
+                comboNumEl.classList.add('combo-pop');
+
+                const goldMult = (1 + getRelicCount('gold_magnet') * 0.25) * currentDiff.goldMult;
+                gold += Math.round(enemy.rewardGold * goldMult);
+                playSfx('pop');
+                if (enemy.kind === 'boss') {
+                    triggerShake(10, 0.4);
+                    spawnRing(enemy.x, enemy.y, 120, PALETTE.awakenGold);
+                }
+                if (sourceTower) {
+                    sourceTower.kills = (sourceTower.kills || 0) + 1;
+                    if (inspectedSlotIndex !== -1 && towerSlots[inspectedSlotIndex] === sourceTower) tiKills.textContent = sourceTower.kills;
+                }
+                spawnBurst(enemy.x, enemy.y, enemy.kind === 'boss' ? PALETTE.awakenGold : PALETTE.enemyRed, enemy.kind === 'boss' ? 26 : 8);
+                if (enemy.kind === 'splitter') {
+                    enemies.push(new FlatEnemy(wave, 'mini', Math.max(0, enemy.progress - 0.02)));
+                    enemies.push(new FlatEnemy(wave, 'mini', Math.min(0.95, enemy.progress + 0.02)));
+                }
+            }
+        }
+
+        function triggerBossWarning() {
+            playSfx('boss');
+            triggerShake(8, 0.35);
+            bossWarningOverlay.classList.remove('hidden');
+            canvasContainer.classList.remove('boss-warning-active');
+            void canvasContainer.offsetWidth;
+            canvasContainer.classList.add('boss-warning-active');
+            setTimeout(() => { bossWarningOverlay.classList.add('hidden'); }, 1700);
+        }
+
+        // 商店與肉鴿獎勵
+        function generateShopStock() {
+            const relic = RELIC_POOL[Math.floor(Math.random() * RELIC_POOL.length)];
+            shopStock = [
+                { title: '萬用鬼牌', icon: '★', accent: '#264653', price: 35, sold: false, desc: '加入 1 張鬼牌至牌組。', buy: () => { const j = makeCard(null, null, true, false); masterDeck.push(j); drawPile.push({ ...j }); } },
+                { title: '額外行動', icon: '+AP', accent: '#f4a261', price: 45, sold: false, desc: '獲得機械懷錶（每波 AP+1）。', buy: () => addRelic('watch') },
+                { title: '生命恢復', icon: '+♥', accent: '#2a9d8f', price: 20, sold: false, desc: '回復 5 點基地生命。', buy: () => { lives = Math.min(20, lives + 5); } },
+                { title: relic.title, icon: relic.icon, accent: relic.accent, price: 40, sold: false, desc: `${relic.desc}${getRelicCount(relic.id) > 0 ? `（目前×${getRelicCount(relic.id)}）` : ''}`, buy: () => addRelic(relic.id) }
+            ];
+        }
+
+        function renderShopItems() {
+            shopGoldEl.textContent = gold;
+            shopItemsEl.innerHTML = '';
+            shopStock.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'perk-card rounded-xl p-2 flex flex-col items-center text-center';
+                btn.disabled = item.sold || gold < item.price;
+                btn.style.opacity = item.sold ? '0.45' : '1';
+                btn.innerHTML = `<div class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black text-[#f8f5ec] mb-1" style="background-color:${item.accent}">${item.icon}</div><div class="text-xs font-black text-[#264653]">${item.title}</div><div class="text-[10px] font-bold text-[#4b6a75] leading-tight my-1">${item.desc}</div><div class="mt-auto bg-[#e9c46a] text-[#264653] text-[10px] font-black px-2 py-0.5 rounded-md">${item.sold ? '已購買' : `${item.price} 金`}</div>`;
+                btn.addEventListener('click', () => {
+                    if (item.sold || gold < item.price) return;
+                    gold -= item.price; item.sold = true; item.buy();
+                    playSfx('coin'); renderShopItems(); updateUI();
+                });
+                shopItemsEl.appendChild(btn);
+            });
+            btnShopReroll.disabled = gold < 15;
+            btnDeckRemove.disabled = gold < 25 || masterDeck.length <= 5;
+            btnDeckCopy.disabled = gold < 30;
+            btnDeckEnhance.disabled = gold < 35;
+        }
+
+        function openRewardModal() {
+            awaitingReward = true; perkPickedThisWave = false; isCountingDown = false; closeTowerInfo();
+            const springCnt = getRelicCount('life_spring');
+            if (springCnt > 0) lives = Math.min(20, lives + springCnt * 2);
+            updateUI();
+
+            perkChoicesEl.classList.remove('hidden'); perkPickedNotice.classList.add('hidden'); perkChoicesEl.innerHTML = '';
+            [...RELIC_POOL].sort(() => Math.random() - 0.5).slice(0, 3).forEach(relic => {
+                const cur = getRelicCount(relic.id);
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'perk-card rounded-2xl flex';
+                card.innerHTML = `<div class="perk-icon-box rounded-xl flex items-center justify-center text-xl font-black text-[#f8f5ec] relative" style="background-color:${relic.accent}">${relic.icon}${cur > 0 ? `<span class="relic-stack-badge">×${cur}</span>` : ''}</div><div class="min-w-0"><h3 class="text-sm sm:text-base font-black text-[#264653] leading-tight mb-0.5">${relic.title}${cur > 0 ? ` <span class="text-[#9d4edd] text-xs">(→×${cur + 1})</span>` : ''}</h3><p class="text-[11px] font-bold text-[#4b6a75] leading-snug">${relic.desc}</p></div>`;
+                card.addEventListener('click', () => {
+                    if (perkPickedThisWave) return;
+                    addRelic(relic.id); perkPickedThisWave = true; playSfx('coin');
+                    perkChoicesEl.classList.add('hidden'); perkPickedNotice.classList.remove('hidden'); updateUI();
+                });
+                perkChoicesEl.appendChild(card);
+            });
+            generateShopStock(); renderShopItems(); switchRewardTab('perk'); rewardModal.classList.remove('hidden');
+        }
+
+        function switchRewardTab(tab) {
+            const isPerk = tab === 'perk';
+            panelPerk.classList.toggle('hidden', !isPerk); panelShop.classList.toggle('hidden', isPerk);
+            tabPerk.classList.toggle('active-toggle', isPerk); tabShop.classList.toggle('active-toggle', !isPerk);
+            if (!isPerk) renderShopItems();
+        }
+
+        function openDeckPicker(action) {
+            dpTitle.textContent = action === 'remove' ? '選擇要移除的牌 (25金)' : (action === 'copy' ? '選擇要複製的牌 (30金)' : '選擇要強化成金卡的牌 (35金)');
+            dpGrid.innerHTML = '';
+            masterDeck.forEach((c, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `poker-card h-16 p-1 text-center ${c.isJoker ? 'is-joker' : ''} ${c.enhanced ? 'is-enhanced' : ''}`;
+                if (c.isJoker) btn.innerHTML = `<div class="text-sm font-black m-auto">★<br><span class="text-[9px]">鬼牌</span></div>`;
+                else { btn.style.color = c.suit.color; btn.innerHTML = `<div class="text-xs font-black leading-none">${c.rank.label}</div><div class="text-lg leading-none m-auto">${c.suit.symbol}</div>`; }
+                btn.addEventListener('click', () => {
+                    if (action === 'remove') { if (gold < 25 || masterDeck.length <= 5) return; gold -= 25; masterDeck.splice(idx, 1); }
+                    else if (action === 'copy') { if (gold < 30) return; gold -= 30; const copy = makeCard(c.suit, c.rank, c.isJoker, c.enhanced); masterDeck.push(copy); drawPile.push({ ...copy }); }
+                    else if (action === 'enhance') { if (gold < 35) return; gold -= 35; c.enhanced = true; }
+                    playSfx('coin'); deckPickerModal.classList.add('hidden'); renderShopItems(); updateUI();
+                });
+                dpGrid.appendChild(btn);
+            });
+            deckPickerModal.classList.remove('hidden');
+        }
+
+        function closeRewardAndContinue() {
+            awaitingReward = false;
+            rewardModal.classList.add('hidden');
+            actionsLeft = getMaxAp();
+            discardsLeft = getMaxDiscards();
+            renderHand();
+            beginWaveCountdown();
+        }
+
+        function renderCodex(tab) {
+            codexTabHands.classList.toggle('active-toggle', tab === 'hands');
+            codexTabRelics.classList.toggle('active-toggle', tab === 'relics');
+            codexContent.innerHTML = '';
+            if (tab === 'hands') {
+                Object.values(HAND_TIERS).forEach(h => {
+                    const div = document.createElement('div');
+                    div.className = 'bg-[#1a323c] rounded-xl p-2.5 text-left';
+                    div.innerHTML = `<div class="flex items-center justify-between mb-1"><span class="text-sm font-black text-[#e9c46a]">${h.name}</span><span class="text-[10px] font-bold text-[#9bc9c4]">Lv.1 傷${h.dmg}・程${h.range}</span></div><div class="text-[10px] font-bold text-[#f8f5ec] leading-snug">${h.awakenDesc}</div>`;
+                    codexContent.appendChild(div);
+                });
+            } else {
+                RELIC_POOL.forEach(r => {
+                    const cnt = getRelicCount(r.id);
+                    const div = document.createElement('div');
+                    div.className = 'bg-[#1a323c] rounded-xl p-2.5 flex items-center gap-2.5 text-left';
+                    div.innerHTML = `<div class="w-9 h-9 rounded-lg flex items-center justify-center text-base font-black text-[#f8f5ec] flex-none relative" style="background-color:${r.accent}">${r.icon}${cnt > 0 ? `<span class="relic-stack-badge">×${cnt}</span>` : ''}</div><div class="min-w-0"><div class="text-xs font-black text-[#e9c46a]">${r.title}${cnt > 0 ? ` (×${cnt})` : ''}</div><div class="text-[10px] font-bold text-[#f8f5ec] leading-snug">${r.desc}</div></div>`;
+                    codexContent.appendChild(div);
+                });
+            }
+        }
+
+        function startNextWave() {
+            if (waveActive || awaitingReward || isGameOver || isPaused) return;
+            isCountingDown = false;
+            countdownTimer = 0;
+            playSfx('click');
+            wave++; waveActive = true; spawnQueue = [];
+            const count = 6 + wave * 3;
+            for (let i = 0; i < count; i++) {
+                let kind = 'normal';
+                if (wave >= 2 && i % 4 === 1) kind = 'fast';
+                else if (wave >= currentDiff.earlySpecial && i % 5 === 2) kind = 'tank';
+                else if (wave >= currentDiff.earlySpecial && i % 6 === 3) kind = 'splitter';
+                spawnQueue.push(kind);
+            }
+            if (wave % currentDiff.bossEvery === 0) {
+                spawnQueue.push('boss');
+                triggerBossWarning();
+            }
+            spawnTimer = 0.25;
+            updateUI(); updateHandPreview();
+        }
+
+        function startGameWithDifficulty(diffKey) {
+            currentDiff = DIFFICULTIES[diffKey] || DIFFICULTIES.normal;
+            difficultyModal.classList.add('hidden');
+            resetGameState();
+            playSfx('build');
+            beginWaveCountdown();
+        }
+
+        function resetGameState() {
+            wave = 0; lives = 20; gold = 40; totalKills = 0;
+            comboCount = 0; comboTimer = 0; comboBadge.classList.add('hidden');
+            relicStacks = {}; actionsLeft = getMaxAp(); discardsLeft = getMaxDiscards();
+            isGameOver = false; waveActive = false; awaitingReward = false;
+            isCountingDown = false; countdownTimer = 0;
+            isPaused = false;
+            btnPause.textContent = '暫停'; btnPause.classList.remove('active-toggle'); pauseOverlay.classList.add('hidden');
+            towerSlots = new Array(8).fill(null);
+            enemies = []; projectiles = []; laserBeams = []; particles = []; rings = []; floatingTexts = []; spawnQueue = [];
+            recomputeSynergies(); renderRelicBar(); closeTowerInfo();
+            initMasterDeck(); hand = []; drawToFive();
+            gameOverOverlay.classList.add('hidden'); rewardModal.classList.add('hidden');
+            updateUI();
+        }
+
+        function fillRoundRect(x, y, w, h, r, color) {
+            ctx.fillStyle = color; ctx.beginPath();
+            ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath(); ctx.fill();
+        }
+
+        function drawMap() {
+            const layout = activeLayout;
+            layout.decos.forEach(([x, y, s]) => fillRoundRect(x, y, s, s, 10, PALETTE.deco));
+
+            function tracePath(yOffset) {
+                ctx.beginPath();
+                layout.path.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y + yOffset); else ctx.lineTo(p.x, p.y + yOffset); });
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            }
+            tracePath(9); ctx.lineWidth = layout.pathHalfW * 2; ctx.strokeStyle = PALETTE.pathSide; ctx.stroke();
+            tracePath(0); ctx.lineWidth = layout.pathHalfW * 2; ctx.strokeStyle = PALETTE.pathTop; ctx.stroke();
+
+            ctx.fillStyle = PALETTE.pathDot;
+            const dotCount = Math.floor(totalPathLen / 44);
+            for (let i = 1; i < dotCount; i++) {
+                const pt = getPointAtProgress(i / dotCount);
+                ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); ctx.fill();
+            }
+
+            const startPt = getPointAtProgress(0.03);
+            ctx.fillStyle = PALETTE.darkBlue; ctx.beginPath();
+            if (currentMode === 'portrait') { ctx.moveTo(startPt.x - 12, startPt.y - 6); ctx.lineTo(startPt.x + 12, startPt.y - 6); ctx.lineTo(startPt.x, startPt.y + 14); }
+            else { ctx.moveTo(startPt.x - 8, startPt.y - 12); ctx.lineTo(startPt.x + 12, startPt.y); ctx.lineTo(startPt.x - 8, startPt.y + 12); }
+            ctx.closePath(); ctx.fill();
+
+            const endPt = getPointAtProgress(0.96);
+            fillRoundRect(endPt.x - 18, endPt.y - 18, 36, 36, 8, PALETTE.coral);
+            fillRoundRect(endPt.x - 8, endPt.y - 8, 16, 16, 4, PALETTE.cream);
+
+            // 繪製連攜／共振幾何連線
+            synergyLinks.forEach(link => {
+                const a = layout.platforms[link.fromIdx];
+                const b = layout.platforms[link.toIdx];
+                ctx.save();
+                ctx.strokeStyle = link.color;
+                ctx.globalAlpha = 0.55;
+                ctx.lineWidth = 4;
+                ctx.setLineDash([10, 6]);
+                ctx.lineDashOffset = -dashOffset * 0.7;
+                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                ctx.restore();
+            });
+
+            const selectedCards = hand.filter(c => selectedIds.has(c.id));
+            const isAllJoker = selectedCards.length > 0 && selectedCards.every(c => c.isJoker);
+            const previewInfo = evaluatePokerHand(selectedCards);
+            const pSize = layout.platformSize, half = pSize / 2;
+
+            layout.platforms.forEach((pos, idx) => {
+                const x = pos.x - half, y = pos.y - half;
+                const tower = towerSlots[idx];
+                const canUpgrade = !isPaused && actionsLeft > 0 && previewInfo && tower && (isAllJoker || tower.key === previewInfo.key);
+                const isHover = idx === hoverSlotIndex && !isGameOver && !awaitingReward;
+                const isInspected = idx === inspectedSlotIndex && tower;
+
+                fillRoundRect(x, y + 10, pSize, pSize, 14, PALETTE.tileSide);
+                fillRoundRect(x, y, pSize, pSize, 14, isInspected || (isHover && !isPaused && previewInfo && actionsLeft > 0 && (!tower || canUpgrade)) ? PALETTE.tileHover : PALETTE.tileTop);
+
+                if (!tower) {
+                    ctx.fillStyle = isHover && !isPaused && previewInfo && actionsLeft > 0 ? PALETTE.amber : '#345e6e';
+                    ctx.fillRect(pos.x - 10, pos.y - 2.5, 20, 5);
+                    ctx.fillRect(pos.x - 2.5, pos.y - 10, 5, 20);
+                }
+                if (canUpgrade && !isGameOver && !awaitingReward) {
+                    ctx.save(); ctx.strokeStyle = PALETTE.upgradeGold; ctx.lineWidth = 4.5;
+                    ctx.setLineDash([11, 7]); ctx.lineDashOffset = -dashOffset;
+                    ctx.beginPath(); ctx.arc(pos.x, pos.y, pSize * 0.62, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+                }
+                if (isInspected) {
+                    const st = getTowerStats(tower, idx);
+                    ctx.fillStyle = 'rgba(248, 245, 236, 0.14)';
+                    ctx.beginPath(); ctx.arc(pos.x, pos.y, st.range, 0, Math.PI * 2); ctx.fill();
+                }
+            });
+
+            if (!isPaused && hoverSlotIndex !== -1 && hoverSlotIndex !== inspectedSlotIndex && previewInfo && actionsLeft > 0 && !isGameOver && !awaitingReward) {
+                const pos = layout.platforms[hoverSlotIndex], t = towerSlots[hoverSlotIndex];
+                const rangePreview = t && (isAllJoker || t.key === previewInfo.key) ? getTowerStats({ ...t, level: t.level + 1 }, hoverSlotIndex).range : (!t ? previewInfo.range : 0);
+                if (rangePreview > 0) {
+                    ctx.fillStyle = 'rgba(248, 245, 236, 0.13)'; ctx.beginPath(); ctx.arc(pos.x, pos.y, rangePreview, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+        }
+
+        function drawCountdownOnCanvas() {
+            if (!isCountingDown || waveActive || awaitingReward || isGameOver) return;
+            const cx = activeLayout.w / 2;
+            const cy = activeLayout.h / 2;
+            const num = Math.max(1, Math.ceil(countdownTimer));
+
+            ctx.save();
+            ctx.translate(cx, cy);
+
+            // 硬邊陰影底盤
+            ctx.fillStyle = PALETTE.tileSide;
+            ctx.beginPath(); ctx.arc(0, 6, 56, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = PALETTE.darkBlue;
+            ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill();
+
+            // 倒數進度外環
+            const progress = Math.max(0, Math.min(1, countdownTimer / 3.0));
+            ctx.strokeStyle = PALETTE.amber;
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.arc(0, 0, 48, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+            ctx.stroke();
+
+            ctx.fillStyle = PALETTE.upgradeGold;
+            ctx.font = '900 44px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(num), 0, -2);
+
+            ctx.fillStyle = PALETTE.cream;
+            ctx.font = '900 12px "Noto Sans TC", sans-serif';
+            ctx.fillText(`第 ${wave + 1} 波`, 0, 28);
+
+            ctx.restore();
+        }
+
+        function drawTower(pos, t) {
+            ctx.save(); ctx.translate(pos.x, pos.y);
+            if (t.level >= 10) {
+                ctx.save();
+                ctx.strokeStyle = PALETTE.legendPurple; ctx.lineWidth = 5; ctx.setLineDash([12, 6]); ctx.lineDashOffset = -dashOffset * 1.1;
+                ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = PALETTE.awakenGold; ctx.lineWidth = 3.5; ctx.setLineDash([8, 6]); ctx.lineDashOffset = dashOffset * 0.9;
+                ctx.beginPath(); ctx.arc(0, 0, 31, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            } else if (t.level >= 5) {
+                ctx.save(); ctx.strokeStyle = PALETTE.awakenGold; ctx.lineWidth = 4; ctx.setLineDash([10, 6]); ctx.lineDashOffset = dashOffset * 0.85;
+                ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            }
+            const s = t.popAnim > 1 ? t.popAnim : 1; ctx.scale(s, s);
+            ctx.fillStyle = '#14262d'; ctx.beginPath(); ctx.ellipse(0, 14, 24, 11, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = t.level >= 10 ? PALETTE.legendPurple : (t.level >= 5 ? PALETTE.awakenGold : PALETTE.cream);
+            ctx.beginPath(); ctx.arc(0, 4, 23, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = t.color; ctx.beginPath(); ctx.arc(0, -2, 16 + Math.min(t.level * 0.9, 8), 0, Math.PI * 2); ctx.fill();
+
+            ctx.save(); ctx.translate(0, -2); ctx.rotate(t.angle);
+            const shift = t.recoil * 5;
+            ctx.fillStyle = PALETTE.darkBlue; ctx.fillRect(-4 - shift, -5, 26, 10);
+            ctx.fillStyle = t.level >= 10 ? '#e0aaff' : (t.level >= 5 ? PALETTE.awakenGold : PALETTE.cream);
+            ctx.fillRect(0 - shift, -2.5, 22, 5); ctx.restore();
+
+            const badgeText = t.level >= 10 ? `♛ ${t.name} Lv.${t.level}` : (t.level >= 5 ? `✦ ${t.name} Lv.${t.level}` : (t.level > 1 ? `★ ${t.name} Lv.${t.level}` : `${t.name} Lv.1`));
+            const badgeBg = t.level >= 10 ? PALETTE.legendPurple : (t.level >= 5 ? PALETTE.awakenGold : (t.level > 1 ? PALETTE.upgradeGold : PALETTE.amber));
+            const badgeFg = t.level >= 10 ? PALETTE.cream : PALETTE.darkBlue;
+            const bw = t.level >= 10 ? 80 : 72;
+            fillRoundRect(-bw / 2, -37, bw, 19, 6, badgeBg);
+            ctx.fillStyle = badgeFg; ctx.font = '900 10.5px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(badgeText, 0, -27.5);
+            ctx.restore();
+        }
+
+        function fireTowerWeapon(pos, t, target, st) {
+            const isAwakened = t.level >= 5, isLegend = t.level >= 10;
+            const rollCrit = () => Math.random() < Math.min(0.9, getRelicCount('crit_lens') * 0.12);
+            const extraComboShot = Math.random() < Math.min(1, getRelicCount('combo_spring') * 0.15) ? 1 : 0;
+            playSfx('shoot');
+
+            if (isAwakened && t.key === 'STRAIGHT') {
+                const maxHops = (isLegend ? 4 : 2) + st.chainBonus;
+                const chain = [target]; let current = target;
+                for (let hop = 0; hop < maxHops; hop++) {
+                    let nextTarget = null, minDist = 165;
+                    for (const e of enemies) {
+                        if (e.dead || chain.includes(e)) continue;
+                        const d = Math.hypot(e.x - current.x, e.y - current.y);
+                        if (d < minDist) { minDist = d; nextTarget = e; }
+                    }
+                    if (!nextTarget) break; chain.push(nextTarget); current = nextTarget;
+                }
+                let prevX = pos.x, prevY = pos.y - 2;
+                chain.forEach((enemy, idx) => {
+                    laserBeams.push({ x1: prevX, y1: prevY, x2: enemy.x, y2: enemy.y, life: 0.14, color: isLegend ? '#e0aaff' : PALETTE.awakenGold });
+                    const crit = rollCrit();
+                    dealDamage(enemy, Math.round(st.dmg * Math.pow(0.88, idx) * (crit ? 2 : 1)), t, crit, false);
+                    prevX = enemy.x; prevY = enemy.y;
+                });
+                return;
+            }
+
+            let shotCount = t.shots + extraComboShot, spreadAngle = 0.14, pierceLeft = 0, splashRadius = t.splash * st.splashMult, slowFactor = 1, slowDuration = 0;
+            if (isAwakened) {
+                if (t.key === 'HIGH_CARD') pierceLeft = isLegend ? 4 : 2;
+                else if (t.key === 'PAIR') { shotCount += 1; spreadAngle = 0.18; }
+                else if (t.key === 'TWO_PAIR') { shotCount += 2; spreadAngle = 0.24; }
+                else if (t.key === 'THREE_OF_A_KIND') { splashRadius = Math.max(splashRadius, isLegend ? 95 : 75) * st.splashMult; slowFactor = 0.65; slowDuration = 1.1; }
+                else if (t.key === 'FLUSH') { splashRadius = Math.max(splashRadius, isLegend ? 120 : 100) * st.splashMult; slowFactor = 0.45; slowDuration = 2.0; }
+                else if (t.key === 'FULL_HOUSE' || t.key === 'FOUR_OF_A_KIND') { splashRadius = Math.max(splashRadius, isLegend ? 145 : 125) * st.splashMult; slowFactor = 0.55; slowDuration = 1.4; }
+            }
+
+            for (let s = 0; s < shotCount; s++) {
+                const offsetAng = (s - (shotCount - 1) / 2) * spreadAngle;
+                const shootAngle = t.angle + offsetAng, speed = 580;
+                projectiles.push({
+                    x: pos.x + Math.cos(shootAngle) * 18, y: pos.y + Math.sin(shootAngle) * 18,
+                    vx: Math.cos(shootAngle) * speed, vy: Math.sin(shootAngle) * speed,
+                    target: (t.key === 'TWO_PAIR' && isAwakened) ? null : target,
+                    isDirectional: (t.key === 'HIGH_CARD' && isAwakened) || (t.key === 'TWO_PAIR' && isAwakened),
+                    sourceTower: t, dmg: st.dmg, splash: splashRadius, pierceLeft, hitSet: new Set(),
+                    slowFactor, slowDuration, speed, life: 1.4, isAwakened, isLegend, rollCrit
+                });
+            }
+        }
+
+        let lastTime = 0;
+        function gameLoop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const rawDt = Math.min((timestamp - lastTime) / 1000, 0.05);
+            lastTime = timestamp;
+            const dt = isPaused ? 0 : rawDt * gameSpeed;
+            if (!isPaused) dashOffset = (dashOffset + dt * 32) % 100;
+
+            // 自動 3 秒波次倒數（受暫停與倍速影響）
+            if (isCountingDown && !isPaused && !waveActive && !awaitingReward && !isGameOver) {
+                countdownTimer -= dt;
+                const curInt = Math.ceil(countdownTimer);
+                if (curInt < lastCountdownInt && curInt > 0) {
+                    lastCountdownInt = curInt;
+                    playSfx('tick');
+                }
+                if (countdownTimer <= 0) {
+                    startNextWave();
+                } else {
+                    uiCountdownSec.textContent = Math.max(0, countdownTimer).toFixed(1);
+                }
+            }
+
+            if (comboTimer > 0 && !isPaused) {
+                comboTimer -= rawDt;
+                if (comboTimer <= 0) { comboCount = 0; comboBadge.classList.add('hidden'); }
+            }
+
+            let sx = 0, sy = 0;
+            if (shakeTime > 0 && !isPaused) {
+                shakeTime -= dt;
+                sx = (Math.random() - 0.5) * shakeIntensity * 2;
+                sy = (Math.random() - 0.5) * shakeIntensity * 2;
+            }
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.fillStyle = PALETTE.bg; ctx.fillRect(0, 0, cssWidth, cssHeight);
+            ctx.save(); ctx.translate(offsetX + sx, offsetY + sy); ctx.scale(scale, scale);
+
+            if (waveActive && !isGameOver && !isPaused) {
+                if (spawnQueue.length > 0) {
+                    spawnTimer -= dt;
+                    if (spawnTimer <= 0) {
+                        const kind = spawnQueue.shift();
+                        enemies.push(new FlatEnemy(wave, kind, 0));
+                        spawnTimer = kind === 'boss' ? 1.2 : Math.max(0.30, 0.84 - wave * 0.032);
+                        updateUI();
+                    }
+                } else if (enemies.length === 0) {
+                    waveActive = false; gold += 15 + wave * 3; playSfx('coin'); updateUI(); openRewardModal();
+                }
+            }
+
+            drawMap();
+
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const e = enemies[i];
+                if (!isGameOver && dt > 0) e.update(dt);
+                if (e.reachedEnd) {
+                    lives -= e.dmgLives; enemies.splice(i, 1);
+                    triggerShake(6, 0.2);
+                    if (lives <= 0) {
+                        lives = 0; isGameOver = true; closeTowerInfo();
+                        const isNew = wave > bestWave;
+                        if (isNew) { bestWave = wave; localStorage.setItem(STORAGE_KEY_BEST_WAVE, String(bestWave)); }
+                        finalWaveEl.textContent = wave; finalBestEl.textContent = bestWave; finalKillsEl.textContent = totalKills;
+                        gameOverNewRecord.classList.toggle('hidden', !isNew); gameOverOverlay.classList.remove('hidden');
+                    }
+                    updateUI();
+                } else if (e.dead) { enemies.splice(i, 1); updateUI(); }
+                else e.draw();
+            }
+
+            towerSlots.forEach((t, idx) => {
+                if (!t) return;
+                const pos = activeLayout.platforms[idx];
+                if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - dt * 6);
+                if (t.popAnim > 1) t.popAnim = Math.max(1, t.popAnim - rawDt * 2.5);
+                if (t.cooldown > 0) t.cooldown -= dt;
+                if (!isGameOver && dt > 0 && enemies.length > 0) {
+                    const st = getTowerStats(t, idx);
+                    let target = null, bestProg = -1;
+                    for (const e of enemies) {
+                        if (Math.hypot(e.x - pos.x, e.y - pos.y) <= st.range && e.progress > bestProg) { bestProg = e.progress; target = e; }
+                    }
+                    if (target) {
+                        t.angle = Math.atan2(target.y - pos.y, target.x - pos.x);
+                        if (t.cooldown <= 0) { t.cooldown = st.rate; t.recoil = 1; fireTowerWeapon(pos, t, target, st); }
+                    }
+                }
+                drawTower(pos, t);
+            });
+
+            for (let i = laserBeams.length - 1; i >= 0; i--) {
+                const b = laserBeams[i]; b.life -= dt;
+                if (b.life <= 0) { laserBeams.splice(i, 1); continue; }
+                ctx.save(); ctx.strokeStyle = b.color; ctx.lineWidth = 4.5 * (b.life / 0.14); ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke(); ctx.restore();
+            }
+
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const p = projectiles[i]; p.life -= dt;
+                if (p.life <= 0) { projectiles.splice(i, 1); continue; }
+                if (p.isDirectional) {
+                    p.x += p.vx * dt; p.y += p.vy * dt; let remove = false;
+                    for (const e of enemies) {
+                        if (e.dead || p.hitSet.has(e)) continue;
+                        if (Math.hypot(e.x - p.x, e.y - p.y) <= e.radius + 9) {
+                            p.hitSet.add(e); const crit = p.rollCrit();
+                            dealDamage(e, crit ? p.dmg * 2 : p.dmg, p.sourceTower, crit, false);
+                            if (p.slowDuration > 0) e.applySlow(p.slowFactor, p.slowDuration);
+                            if (p.pierceLeft > 0) p.pierceLeft--; else { remove = true; break; }
+                        }
+                    }
+                    if (remove) { projectiles.splice(i, 1); continue; }
+                } else {
+                    if (!p.target || p.target.dead || p.target.reachedEnd) { projectiles.splice(i, 1); continue; }
+                    const dx = p.target.x - p.x, dy = p.target.y - p.y, dist = Math.hypot(dx, dy);
+                    if (dist < 12 || dist < p.speed * dt) {
+                        const crit = p.rollCrit();
+                        dealDamage(p.target, crit ? p.dmg * 2 : p.dmg, p.sourceTower, crit, p.splash > 0);
+                        if (p.slowDuration > 0) p.target.applySlow(p.slowFactor, p.slowDuration);
+                        if (p.splash > 0) {
+                            spawnBurst(p.target.x, p.target.y, p.isLegend ? PALETTE.legendPurple : (p.isAwakened ? PALETTE.awakenGold : PALETTE.amber), 7);
+                            for (const other of enemies) {
+                                if (other !== p.target && !other.dead && Math.hypot(other.x - p.target.x, other.y - p.target.y) <= p.splash) {
+                                    dealDamage(other, Math.round(p.dmg * 0.6), p.sourceTower, false, true);
+                                    if (p.slowDuration > 0) other.applySlow(p.slowFactor, p.slowDuration);
+                                }
+                            }
+                        }
+                        projectiles.splice(i, 1); continue;
+                    } else { p.x += (dx / dist) * p.speed * dt; p.y += (dy / dist) * p.speed * dt; }
+                }
+                ctx.fillStyle = p.isLegend ? '#e0aaff' : (p.isAwakened ? PALETTE.awakenGold : PALETTE.cream);
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.isLegend ? 7 : (p.isAwakened ? 6 : 5), 0, Math.PI * 2); ctx.fill();
+            }
+
+            for (let i = rings.length - 1; i >= 0; i--) {
+                const rg = rings[i]; rg.life -= dt;
+                if (rg.life <= 0) { rings.splice(i, 1); continue; }
+                const p = 1 - rg.life / rg.maxLife;
+                ctx.save(); ctx.strokeStyle = rg.color; ctx.globalAlpha = rg.life / rg.maxLife; ctx.lineWidth = 6 * (1 - p);
+                ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.maxR * p, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+                if (pt.life <= 0) particles.splice(i, 1);
+                else { ctx.fillStyle = pt.color; ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size); }
+            }
+
+            ctx.textAlign = 'center';
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i]; ft.y -= 32 * rawDt; ft.life -= rawDt;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+                else {
+                    ctx.font = ft.big ? '900 18px "Noto Sans TC", sans-serif' : '900 13px "Noto Sans TC", sans-serif';
+                    ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+                }
+            }
+
+            // 繪製中央 3 秒倒數圓盤
+            drawCountdownOnCanvas();
+
+            ctx.restore();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 事件監聽
+        if (window.ResizeObserver) new ResizeObserver(() => resizeCanvas()).observe(canvasContainer);
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+
+        document.querySelectorAll('.diff-pick-btn').forEach(btn => {
+            btn.addEventListener('click', () => startGameWithDifficulty(btn.dataset.diff));
+        });
+        btnDifficulty.addEventListener('click', () => { playSfx('click'); difficultyModal.classList.remove('hidden'); });
+        btnRestart.addEventListener('click', () => { playSfx('click'); gameOverOverlay.classList.add('hidden'); difficultyModal.classList.remove('hidden'); });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const wp = screenToWorld(e.clientX, e.clientY);
+            const half = activeLayout.platformSize / 2;
+            hoverSlotIndex = activeLayout.platforms.findIndex(p => Math.abs(wp.x - p.x) <= half && Math.abs(wp.y - p.y) <= half);
+        });
+        canvas.addEventListener('mouseleave', () => { hoverSlotIndex = -1; });
+        canvas.addEventListener('click', (e) => {
+            if (isGameOver || awaitingReward) return;
+            const wp = screenToWorld(e.clientX, e.clientY);
+            const half = activeLayout.platformSize / 2;
+            const idx = activeLayout.platforms.findIndex(p => Math.abs(wp.x - p.x) <= half && Math.abs(wp.y - p.y) <= half);
+            interactWithSlot(idx);
+        });
+
+        tiClose.addEventListener('click', closeTowerInfo);
+        tiUpgradeBtn.addEventListener('click', () => {
+            if (isPaused || inspectedSlotIndex === -1 || !towerSlots[inspectedSlotIndex] || actionsLeft <= 0) return;
+            const selectedCards = hand.filter(c => selectedIds.has(c.id));
+            const isAllJoker = selectedCards.length > 0 && selectedCards.every(c => c.isJoker);
+            const ev = selectedCards.length > 0 ? evaluatePokerHand(selectedCards) : null;
+            if (ev && (isAllJoker || ev.key === towerSlots[inspectedSlotIndex].key)) {
+                performTowerUpgrade(inspectedSlotIndex, selectedCards); updateTowerInfoCard();
+            }
+        });
+        tiSellBtn.addEventListener('click', () => {
+            if (isPaused || inspectedSlotIndex === -1 || !towerSlots[inspectedSlotIndex]) return;
+            const t = towerSlots[inspectedSlotIndex];
+            const refund = 10 + t.level * 12 + t.tier * 4;
+            gold += refund;
+            const pos = activeLayout.platforms[inspectedSlotIndex];
+            towerSlots[inspectedSlotIndex] = null;
+            playSfx('coin'); spawnBurst(pos.x, pos.y, PALETTE.amber, 10);
+            floatingTexts.push({ x: pos.x, y: pos.y - 24, text: `+${refund} 金`, color: PALETTE.awakenGold, life: 0.9 });
+            recomputeSynergies(); closeTowerInfo(); updateUI();
+        });
+
+        btnAutoUpgrade.addEventListener('click', () => {
+            if (isPaused || isGameOver || awaitingReward || actionsLeft <= 0) return;
+            const target = findUpgradeTargetForSelected();
+            if (target) performTowerUpgrade(target.slotIndex, target.cards);
+        });
+
+        // 嚴格暫停切換：凍結一切並鎖定建塔/合成/棄牌
+        btnPause.addEventListener('click', () => {
+            isPaused = !isPaused;
+            btnPause.textContent = isPaused ? '繼續' : '暫停';
+            btnPause.classList.toggle('active-toggle', isPaused);
+            pauseOverlay.classList.toggle('hidden', !isPaused);
+            playSfx('click');
+            renderHand();
+            updateUI();
+            if (inspectedSlotIndex !== -1) updateTowerInfoCard();
+        });
+
+        // 1x -> 2x -> 3x 三倍速循環切換
+        btnSpeed.addEventListener('click', () => {
+            gameSpeed = gameSpeed === 1 ? 2 : (gameSpeed === 2 ? 3 : 1);
+            btnSpeed.textContent = `${gameSpeed}x`;
+            btnSpeed.classList.toggle('active-toggle', gameSpeed === 2);
+            btnSpeed.classList.toggle('speed-3x', gameSpeed === 3);
+            playSfx('click');
+        });
+
+        btnMute.addEventListener('click', () => { isMuted = !isMuted; btnMute.textContent = isMuted ? '🔇' : '🔊'; });
+        btnCodex.addEventListener('click', () => { playSfx('click'); renderCodex('hands'); codexModal.classList.remove('hidden'); });
+        codexTabHands.addEventListener('click', () => { playSfx('click'); renderCodex('hands'); });
+        codexTabRelics.addEventListener('click', () => { playSfx('click'); renderCodex('relics'); });
+        codexClose.addEventListener('click', () => { playSfx('click'); codexModal.classList.add('hidden'); });
+
+        tabPerk.addEventListener('click', () => { playSfx('click'); switchRewardTab('perk'); });
+        tabShop.addEventListener('click', () => { playSfx('click'); switchRewardTab('shop'); });
+        btnShopReroll.addEventListener('click', () => { if (gold < 15) return; gold -= 15; playSfx('click'); generateShopStock(); renderShopItems(); updateUI(); });
+        btnDeckRemove.addEventListener('click', () => { if (gold >= 25 && masterDeck.length > 5) openDeckPicker('remove'); });
+        btnDeckCopy.addEventListener('click', () => { if (gold >= 30) openDeckPicker('copy'); });
+        btnDeckEnhance.addEventListener('click', () => { if (gold >= 35) openDeckPicker('enhance'); });
+        dpClose.addEventListener('click', () => deckPickerModal.classList.add('hidden'));
+        btnSkipReward.addEventListener('click', () => { playSfx('click'); closeRewardAndContinue(); });
+
+        btnDiscard.addEventListener('click', handleDiscard);
+        btnWaveTop.addEventListener('click', startNextWave);
+        btnWaveBottom.addEventListener('click', startNextWave);
+
+        window.onload = function () {
+            initMasterDeck(); drawToFive(); resizeCanvas(); renderRelicBar(); recomputeSynergies(); updateUI();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
